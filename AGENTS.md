@@ -1,0 +1,21 @@
+# Hướng dẫn làm việc trong repository
+
+## Quy tắc người dùng yêu cầu
+
+- Chỉ thực hiện đúng phạm vi người dùng yêu cầu. Không tự thêm chức năng, chỉnh phần không liên quan hoặc refactor toàn bộ khi chưa được yêu cầu.
+- Chỉ chạy kiểm tra phù hợp với trường hợp và phần mã bị ảnh hưởng. Không mặc định chạy lại toàn bộ bộ kiểm tra.
+- Viết clean code, ưu tiên dễ đọc và dễ hiểu. Xuống dòng, thụt lề và tách các khối xử lý hợp lý; không dồn nhiều câu lệnh hoặc cả phương thức vào một dòng.
+- Đặt tên lớp, thuộc tính, biến, tham số và hàm rõ nghĩa, nhất quán, thể hiện đúng mục đích. Tránh tên viết tắt khó hiểu hoặc tên chung chung khi có thể đặt cụ thể hơn.
+- Mỗi phương thức cần có chú thích ngắn bằng tiếng Việt giải thích mục đích; giải thích thêm tham số, kết quả hoặc điều kiện quan trọng khi cần. Với C#, ưu tiên XML documentation phù hợp.
+- Chú thích các đoạn xử lý khó hiểu, quy tắc nghiệp vụ và lý do lựa chọn cách xử lý. Không dùng chú thích thay cho tên rõ nghĩa hoặc cách tổ chức mã dễ đọc.
+- Giữ phương thức tập trung vào một nhiệm vụ, tách các bước xử lý để người đọc dễ theo dõi. Áp dụng các quy tắc này cho mã mới và phần mã được yêu cầu chỉnh sửa.
+
+## Thiết kế và dữ liệu dự án
+
+- Trước khi sửa database hoặc triển khai Domain, DAL, BLL có liên quan, đọc [Docs/DatabaseSchema.md](Docs/DatabaseSchema.md). Đây là file mô tả chuẩn schema và các quyết định người dùng đã chốt; không cần đọc lại toàn bộ mã nguồn để xác định tên bảng, cột, quan hệ.
+- Schema gồm 17 bảng và 104 cột. Không tự thêm, đổi tên hoặc bỏ thuộc tính chỉ để thuận tiện cho một UC. Nếu phát hiện mâu thuẫn thiết kế chưa được giải quyết trong file chuẩn, hỏi người dùng trước khi triển khai phần phụ thuộc.
+- Web dành cho khách hàng, nhân viên và người giao hàng; Desktop dành cho Admin. Hai giao diện gọi chung BackEnd API. Các lớp Domain và DAL dùng chung, không sao chép theo UC.
+- Thương hiệu do người dùng cung cấp là LÒ VI SÓNG, màu hồng–trắng. Desktop phải dùng C# Windows Forms, không thay bằng Web hoặc WebView. Project hiện tại: FrontEnd/Desktop/LoViSong.Desktop.csproj.
+- Trước khi sửa giao diện, đọc Docs/GiaoDien/README.md, Docs/GiaoDien/UseCaseScreenMap.md và design-system/lo-vi-song/MASTER.md. Giao diện hiện dùng dữ liệu mẫu; không coi localStorage hoặc DesignData là cơ chế bảo mật hay thay thế Domain/BLL/DAL.
+- Khi sửa schema, cập nhật Docs/DatabaseSchema.md cùng script và kiểm tra liên quan. Script 01 tạo bảng còn thiếu, không tự nâng cấp cấu trúc bảng cũ. Không xóa hoặc reset dữ liệu để xử lý sai lệch mà chưa được người dùng cho phép.
+- Mật khẩu SQL Server nằm trong .env cục bộ. Không in mật khẩu, đưa vào tài liệu, mã nguồn hoặc commit.

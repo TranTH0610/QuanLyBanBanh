@@ -1,0 +1,23 @@
+# Build output
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/coverage/
+
+# IDE and user settings
+.vs/
+*.user
+*.suo
+
+# Local secrets
+.env
+.env.*
+!.env.example
+**/appsettings.Local.json
+
+# Logs and operating system files
+*.log
+Thumbs.db
+.DS_Store
+Docs/GiaoDien/.qa/
