@@ -12,6 +12,7 @@ Ngày chốt: 2026-11-29. SQL Server 2022 trong Docker, database `QuanLyBanBanh`
 - Nhân viên từ chối đơn dùng `TU_CHOI`; hủy đơn dùng `DA_HUY`. Đây là quyết định người dùng đã duyệt để xử lý mâu thuẫn UC-13.2 và Chương V.
 - Nhiều khách có thể không nhập email. Email đã nhập phải duy nhất; thực hiện bằng filtered UNIQUE index `WHERE email IS NOT NULL`.
 - Đơn giá bánh hiện hành, trong giỏ và trong đơn phải > 0; phí giao hàng có thể = 0. Quyết định này được người dùng duyệt.
+- UC-06 ngày 2026-11-30: người dùng chốt phí giao cố định **25.000 đồng mỗi đơn**, do BackEnd tính. Giá bánh được kiểm tra lại lúc xác nhận, giữ tồn và tạo đơn/chi tiết/tổng COD/lịch sử khởi tạo cùng transaction; dọn mục giỏ sau thành công. Đây là quyết định nghiệp vụ, không thay schema.
 - Ngày giờ dùng DATETIME2(7), trừ nhật ký quản trị dùng DATETIME2(0) đúng tài liệu. Chỉ nhật ký quản trị tự sinh created_at; các thời điểm khác do BackEnd cung cấp. Chưa thay đổi sang kiểu thời gian khác.
 - Tất cả FK dùng NO ACTION; không tự xóa dây chuyền hồ sơ, đơn, lịch sử hoặc COD.
 - Chỉ lưu mật khẩu tài khoản ứng dụng đã băm trong mat_khau_bam. Mật khẩu SQL Server không thuộc schema và không được lưu trong file này.
@@ -363,3 +364,27 @@ Hoặc mở SSMS, kết nối `localhost,14330`, đăng nhập SQL Server bằng
 Ngày 2026-11-29: đã tạo schema trên SQL Server Docker và chạy 02 thành công: 17 bảng, 104 cột, 17 PK, 22 FK, 13 UNIQUE. 03 đạt 42 trường hợp; tất cả dòng thử được rollback. Chưa thêm dữ liệu mẫu hoặc tài khoản ứng dụng. Web, Desktop và API chưa được triển khai.
 
 Khi sửa thiết kế sau này, cập nhật quyết định, bảng cột, quan hệ và trách nhiệm BackEnd trong file này cùng với script. File này mô tả schema đã thống nhất; nếu database thực tế lệch, báo khác biệt thay vì tự coi cấu trúc hiện tại là chuẩn mới.
+
+## Dữ liệu mẫu đã gộp ngày 2026-11-30
+
+Người dùng yêu cầu gộp dữ liệu mẫu cũ Web và Windows Forms vào database. Nguồn là `FrontEnd/Web/DungChung/store.js` và `FrontEnd/Desktop/DungChung/DesignData.cs`, không phải dữ liệu đã chỉnh trong localStorage hoặc bộ nhớ của ứng dụng đang mở. Bản chụp cố định nằm tại [DuLieuDaGop.json](../Database/DuLieuMau/DuLieuDaGop.json). Web cung cấp thông tin bánh/mô tả/địa chỉ/đơn; Desktop bổ sung khoản bàn giao 300.000đ cho LVS1030, thu 310.000đ, thiếu 10.000đ. LVS1031 thu 420.000đ, chưa bàn giao. Không nhập hai lần các bản ghi trùng giữa hai nguồn.
+
+Các giá trị người dùng đã duyệt:
+
+- Mật khẩu ban đầu cho tài khoản mẫu mới do người dùng chốt; chỉ lưu hash IdentityV3. Công cụ nhận mật khẩu qua biến môi trường cục bộ, không ghi vào mã hoặc JSON. Giữ nguyên tài khoản/mật khẩu đã có.
+- Khách mới dùng `khachhang01` (Nguyễn An Nhiên), `khachhang02` (Trần Minh Anh). Nhân viên/giao hàng dùng `nhanvien01`, `giaohang01` theo nguồn gốc.
+- Dòng giao thất bại dùng lý do “Nhập dữ liệu mẫu cũ: không có lý do gốc”. Thời gian giao thiếu của đơn đang giao/thất bại và thời gian đối soát dùng lúc nhập; khoản bàn giao gắn `nhanvien01`.
+- Hai đơn hoàn thành dùng mốc thu COD gốc để bổ sung thời gian bàn giao/kết quả giao, tránh giao sau khi thu tiền. Ngày tạo đơn, lịch sử và thu COD gốc được giữ lại. Các mốc/historic thiếu chỉ phục vụ chuyển dữ liệu mẫu, không được coi là chứng cứ nghiệp vụ thật.
+- Giữ số hiện có từ mẫu; tính lượng đang giữ theo chi tiết của đơn còn hiệu lực. Không trừ hiện có lần nữa cho đơn lịch sử đã hoàn thành, không cộng hai lần lượng giữ của Web/Desktop.
+
+Công cụ: [NhapDuLieuMau.cs](../Database/CongCu/NhapDuLieuMau/NhapDuLieuMau.cs), project cùng thư mục. Chạy từ thư mục gốc bằng `dotnet run --project Database/CongCu/NhapDuLieuMau/LoViSong.NhapDuLieuMau.csproj` sau khi đặt `LOVISONG_MAT_KHAU_MAU` trong môi trường tiến trình. Thêm `-- --kiem-tra` để chạy thử rồi rollback. Cấu hình SQL đọc từ file cục bộ của API, không in bí mật. Công cụ dùng transaction Serializable, ánh xạ ID thật qua tên/điện thoại/mã đơn, dừng khi trùng danh tính khác nhau; không reset/xóa dữ liệu hay ghi đè hồ sơ/tài khoản đã có. Đơn đã có được bỏ qua, giữ trạng thái người dùng xử lý.
+
+Kết quả: thêm **68 dòng** gồm 5 danh mục, 8 bánh, 8 tồn, 4 tài khoản, 2 khách, 2 nhân viên/giao hàng, 2 địa chỉ, 8 đơn, 8 chi tiết, 14 lịch sử, 4 lần giao, 2 phiếu thu và 1 đối soát. Chạy lại thêm **0 dòng**, không cộng lại tồn giữ. Không thay schema 17 bảng/104 cột; không thêm nhật ký không có trong dữ liệu gốc.
+
+Kiểm tra riêng: chạy thử rollback, nhập chính thức, chạy lại chống trùng và [04_KiemTraDuLieuMau.sql](../Database/Scripts/04_KiemTraDuLieuMau.sql) cho đơn/tiền/tồn/COD/thời gian. Đăng nhập thật cả bốn tài khoản mới đúng vai trò; hai khách đều đọc được bốn đơn của mình và chi tiết qua API UC-08. Không chạy lại bộ kiểm tra toàn bộ UC. Nhập dữ liệu không thay thế triển khai UC. UC-09 và UC-10 hiện đã nối API thật; các màn hình UC-11 trở đi được nối khi triển khai UC tương ứng.
+
+## Quyết định triển khai UC-10 ngày 2026-11-30
+
+Giữ nguyên 17 bảng/104 cột. DOI_SOAT_COD lưu duy nhất một khoản cho mỗi phiếu. Khi Admin kiểm tra, người/thời điểm hiện tại được cập nhật; NHAT_KY_QUAN_TRI với hành động KIEM_TRA_COD, đối tượng DOI_SOAT_COD và ID đối soát lưu JSON trước/sau, người nhận/thời điểm bàn giao gốc và người kiểm tra. Đọc nhật ký đầu tiên để khôi phục thông tin nhận tiền ban đầu; không thêm cột để giữ lịch sử. Cập nhật và nhật ký trong cùng transaction. Không sửa tiền thu, tiền bàn giao, đơn, tồn hoặc tạo thêm doanh thu.
+
+Đã chạy [05_BoSungHoSoAdmin.sql](../Database/Scripts/05_BoSungHoSoAdmin.sql): tài khoản CauChanToDi đã tồn tại nhưng thiếu NHAN_VIEN; bổ sung hồ sơ Quản lý cửa hàng / ADMIN / ACTIVE, điện thoại mẫu 0905678901 theo phương án đã trình bày trước yêu cầu hoàn thành. Không đổi mật khẩu hoặc tài khoản. Script không ghi đè hồ sơ đã có. Chi tiết lớp/API/kiểm tra tại [DoiSoatCOD.md](DoiSoatCOD.md).

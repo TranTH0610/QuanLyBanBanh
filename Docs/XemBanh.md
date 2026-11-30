@@ -49,11 +49,11 @@ Trang chủ `#home`, menu `#menu` và chi tiết `#product/{maBanh}` lấy bánh
 
 Có trạng thái tải, lỗi/thử lại, danh sách trống và bánh không khả dụng. Rời trang hủy chờ, bỏ phản hồi cũ. Bánh hết hàng vẫn có chi tiết nhưng không có thao tác đặt mua hoạt động. Thẻ bánh dùng một hàm hiển thị chung cho trang chủ, menu và phần gợi ý. Phần gợi ý tải lỗi không làm mất chi tiết chính đã tải thành công.
 
-Người dùng đã đồng ý nối thêm giỏ với bánh thật. Thẻ bánh và chi tiết có nút thêm khi còn khả dụng; khách đăng nhập thao tác giỏ riêng lưu tại database, không đưa mã bánh thật vào giỏ mẫu. Xem [GioHang.md](GioHang.md). UC-06 đặt đơn và các màn hình đơn vẫn là dữ liệu minh họa; giỏ thật chưa mở nút đặt bánh.
+Người dùng đã đồng ý nối thêm giỏ với bánh thật. Thẻ bánh và chi tiết có nút thêm khi còn khả dụng; khách đăng nhập thao tác giỏ riêng lưu tại database, không đưa mã bánh thật vào giỏ mẫu. Xem [GioHang.md](GioHang.md). Giỏ đã nối [UC-06 đặt bánh](DatBanh.md) thật; các màn hình danh sách đơn thuộc UC sau còn là mẫu.
 
 Ngày 2026-11-30: bộ lọc tên/danh mục đã được chuyển sang API của [UC-05](TimKiemBanh.md), dùng lại Domain và cách ghép phản hồi UC-04. Sắp xếp giá có sẵn vẫn thực hiện trên trình duyệt; không bổ sung phân trang mới ngoài sơ đồ lớp.
 
-Database hiện chưa có bánh thường trực. Vì vậy sau khi dọn dữ liệu thử, menu hiển thị danh sách trống đúng UC-04.1; không quay về hiển thị bánh mẫu khi API rỗng hoặc lỗi.
+Ngày 2026-11-30 đã nhập 8 bánh và 5 danh mục từ bản gộp mẫu theo yêu cầu người dùng; xem DatabaseSchema.md. Menu đọc dữ liệu này qua API, không quay về dữ liệu trong trình duyệt khi API rỗng hoặc lỗi.
 
 ## Chạy và kiểm tra đúng phạm vi
 

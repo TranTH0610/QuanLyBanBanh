@@ -16,13 +16,13 @@ powershell -ExecutionPolicy Bypass -File FrontEnd/StartPreview.ps1
 
 Lệnh trên chỉ cho phép thực thi script khởi động trong tiến trình này, không thay đổi execution policy toàn máy. Cần Node.js trên PATH hoặc runtime Node đi kèm Codex đã có trên máy hiện tại. Không cần npm install.
 
-- Khách hàng: http://127.0.0.1:4173/Web/
-- Nhân viên: http://127.0.0.1:4173/Web/#staff/orders
-- Người giao hàng: http://127.0.0.1:4173/Web/#driver
-- Đăng nhập nhân viên qua API: http://127.0.0.1:4173/Web/#login?role=staff
-- Đăng nhập giao hàng qua API: http://127.0.0.1:4173/Web/#login?role=driver
+- Khách hàng: http://127.0.0.1:4173/Web/KhachHang/TrangKhachHang.html
+- Nhân viên: http://127.0.0.1:4173/Web/NhanVien/TrangNhanVien.html
+- Người giao hàng: http://127.0.0.1:4173/Web/NguoiGiaoHang/TrangGiaoHang.html
 
-UC-01 đã nối API thật; khách hàng có thể tạo tài khoản qua UC-02 trên Web. Thanh chọn giao diện không cấp quyền: nhân viên và người giao phải đăng nhập đúng vai trò do API trả về. UC-03 hồ sơ, UC-04 xem bánh, UC-05 tìm/lọc và UC-07 giỏ cũng đã nối API; các chức năng nghiệp vụ còn lại vẫn là mẫu. Xem [cấu hình và cách chạy đăng nhập](../DangNhap.md).
+Ba trang HTML riêng dùng chung mã form/API UC-01. Phiên chỉ nằm trong bộ nhớ từng tài liệu/tab; đăng nhập/đăng xuất ở trang nhân viên không thay phiên tab khách hoặc giao hàng. Liên kết đổi tác nhân tải trang riêng; không mang token theo URL hoặc localStorage/sessionStorage. Đăng nhập ở bất kỳ form nào vẫn chuyển sang trang đúng vai trò API trả về. Tải lại toàn bộ trang cần đăng nhập lại như chính sách phiên hiện có. URL cũ #staff/#driver được chuyển sang trang tương ứng.
+
+UC-01–UC-11 đã nối API thật; người giao xử lý phân công qua UC-09, nhân viên nhận COD trên Web, Admin đối soát và quản lý nhân viên trong Windows Forms. Thanh chọn giao diện không cấp quyền: phải đăng nhập đúng vai trò API trả về. Nghiệp vụ UC-12 trở đi vẫn là mẫu. Xem [cấu hình và cách chạy đăng nhập](../DangNhap.md) và [ánh xạ UC-11](../UseCaseMapping.md#uc-11-đã-triển-khai).
 
 ### Windows Forms
 
@@ -102,7 +102,7 @@ Các form Windows Forms được dựng bằng C#; các lớp hỗ trợ nằm �
 - Người giao: chỉ hiển thị đơn của người giao mẫu; không cho hoàn thành nếu thu thiếu COD; báo thất bại cần lý do.
 - Windows Forms: thêm/sửa/ngừng bán bánh, thay đổi tồn có lý do và kiểm tra lượng giữ; tạo/sửa/khóa nhân viên; xem/khóa/mở khách; kiểm tra chênh lệch COD; lọc báo cáo theo ngày.
 
-**Ranh giới:** UC-01 đăng nhập, UC-02 đăng ký, UC-03 hồ sơ/địa chỉ, UC-04 xem bánh và UC-07 giỏ hàng đã gọi API thật. Xem [GioHang.md](../GioHang.md): giỏ thật không giữ tồn và chưa mở đặt đơn UC-06. [UC-03](../ThongTinCaNhan.md) chỉ đọc/sửa hồ sơ của chủ phiên và không lưu hồ sơ thật vào localStorage. Các dữ liệu nghiệp vụ còn lại là minh họa: Web lưu trong localStorage `lo-vi-song-design-v1`; Windows Forms lưu trong bộ nhớ. Phiên chỉ nằm trong bộ nhớ. Các quy tắc UI không thay thế kiểm tra quyền, transaction hoặc concurrency ở BackEnd.
+**Ranh giới:** UC-01 đăng nhập, UC-02 đăng ký, UC-03 hồ sơ/địa chỉ, UC-04 xem bánh, UC-05 tìm kiếm, UC-06 đặt bánh, UC-07 giỏ hàng và UC-08 theo dõi/hủy đơn đã gọi API thật. Xem [GioHang.md](../GioHang.md): giỏ thật không giữ tồn; [UC-06](../DatBanh.md) giữ lượng khi tạo đơn COD trong transaction, phí cố định 25.000đ do BackEnd tính. [UC-03](../ThongTinCaNhan.md) chỉ đọc/sửa hồ sơ của chủ phiên và không lưu hồ sơ thật vào localStorage. Các dữ liệu nghiệp vụ còn lại là minh họa: Web lưu trong localStorage `lo-vi-song-design-v1`; Windows Forms lưu trong bộ nhớ. Phiên chỉ nằm trong bộ nhớ. Các quy tắc UI không thay thế kiểm tra quyền, transaction hoặc concurrency ở BackEnd.
 
 Phí giao 25.000 đồng là giá trị minh họa, không phải chính sách đã chốt. Mật khẩu nhập vào các form mẫu không được lưu. Không hỗ trợ thanh toán online, điểm thưởng, voucher, chế biến nguyên liệu hoặc chọn kích thước theo yêu cầu vì ngoài phạm vi tài liệu.
 

@@ -75,7 +75,11 @@ Kiểm tra mật khẩu trước khi thông báo tài khoản không hoạt đ�
 | Kiểm tra Web | `FrontEnd/Web/KiemThu/UC01_DangNhap/KiemTraDangNhap.cjs` |
 | Kiểm tra form native | `FrontEnd/Desktop/KiemThu/UC01_DangNhap/KiemTraDangNhap.cs` |
 
-Web nhận vai trò `KHACH_HANG` → trang khách hàng, `NHAN_VIEN` → `#staff/orders`, `GIAO_HANG` → `#driver`. Tham số `role` trên URL chỉ đổi lời giới thiệu form, không cấp quyền. Tài khoản ADMIN được hướng dẫn dùng Windows Forms và không được lưu phiên trên Web. Desktop chỉ mở `FrmQuanLy` sau khi API trả phiên ADMIN hợp lệ. Các vùng tài khoản hiển thị tên đăng nhập do API cung cấp.
+Web có ba tài liệu HTML riêng: `KhachHang/TrangKhachHang.html` (KHACH_HANG), `NhanVien/TrangNhanVien.html#staff/orders` (NHAN_VIEN), `NguoiGiaoHang/TrangGiaoHang.html#driver` (GIAO_HANG), tương đối dưới FrontEnd/Web. Cả ba dùng chung form/API đăng nhập. Sau xác thực, TrangTheoTacNhan.js đổi URL và giao diện sang đúng tác nhân API trả về; giữ phiên trong bộ nhớ tài liệu hiện tại bằng history.replaceState, không truyền token qua URL/lưu trữ trình duyệt.
+
+Liên kết đổi tác nhân tải tài liệu HTML riêng; trang mới không nhận phiên của trang cũ. Các tab trong cùng trình duyệt đăng nhập/đăng xuất độc lập; tải lại toàn bộ trang cần đăng nhập lại. Tham số role cũ chỉ chuyển đến trang đăng nhập tương ứng, không cấp quyền. Tài khoản ADMIN được hướng dẫn dùng Windows Forms và không được lưu phiên trên Web. Desktop chỉ mở FrmQuanLy sau khi API trả phiên ADMIN hợp lệ. Các vùng tài khoản hiển thị tên đăng nhập do API cung cấp.
+
+Kiểm tra riêng thay đổi này: FrontEnd/Web/KiemThu/UC01_DangNhap/KiemTraTrangTheoTacNhan.cjs, 12 trường hợp Web với tài khoản mẫu đã nhập. Cần LOVISONG_MAT_KHAU_MAU và Playwright; có thể đặt LOVISONG_API_URL để dùng API kiểm tra cổng riêng. Các trường hợp gồm ba tab cùng context độc lập, logout/reload một tab, tab mới chưa có phiên, sai mật khẩu, chuyển trang theo vai trò từ form dùng chung, quay về trang khách không mang phiên nhân viên, logo giữ đúng trang và phiên không nằm trong localStorage/sessionStorage. Không chạy lại các UC nghiệp vụ hoặc bộ kiểm tra BackEnd vì không sửa chúng.
 
 Form báo đang xử lý, khóa nút trong lúc chờ, giữ dữ liệu khi lỗi và xóa mật khẩu sau thành công. Web hủy yêu cầu khi chuyển trang; Desktop hủy khi đóng form. Thời gian chờ HTTP tối đa 10 giây. Không ghi mật khẩu, mã truy cập vào localStorage/sessionStorage hoặc file. Web tải lại trang cần đăng nhập lại; phiên hết hạn khi trang đang mở sẽ quay về đăng nhập. Nút kết thúc phiên chỉ xóa phiên cục bộ; chưa có API thu hồi JWT.
 

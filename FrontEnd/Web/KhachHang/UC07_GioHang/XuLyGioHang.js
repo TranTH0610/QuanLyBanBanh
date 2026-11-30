@@ -25,6 +25,13 @@ export function xoaBoNhoGio() {
     soLuongDaDem = 0;
 }
 
+/** Đọc lại giỏ sau đặt đơn để bộ đếm không giữ số lượng cũ hoặc lẫn tài khoản. */
+export function lamMoiGioSauDat() {
+    xoaBoNhoGio();
+    window.dispatchEvent(new Event('lvs:gio-hang-cap-nhat'));
+    void dongBoSoLuongGio();
+}
+
 /** Hủy xử lý gắn với trang cũ; yêu cầu ghi có thể đã commit nên lần xem sau luôn đọc lại API. */
 export function huyXuLyGioHang() {
     yeuCauTrang?.abort();

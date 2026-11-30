@@ -29,7 +29,9 @@ export function hienThiGioHang(gio) {
             <div class="summary-line"><span>Số lượng</span><b>${gio.tongSoLuong} bánh</b></div>
             <div class="summary-line total"><span>Tạm tính</span><b>${money(gio.tongTienTamTinh)}</b></div>
             <p class="screen-note">Giá và số lượng được kiểm tra lại khi đặt đơn. Thêm vào giỏ chưa giữ bánh.</p>
-            <button class="btn full" disabled>Đặt bánh chưa mở</button>
+            ${gio.cacMuc.some(muc => muc.canhBao)
+                ? '<button class="btn full" disabled>Vui lòng điều chỉnh giỏ</button>'
+                : '<a class="btn full" href="#checkout">Tiến hành đặt bánh</a>'}
         </aside></div>`;
 }
 

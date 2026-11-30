@@ -63,10 +63,10 @@ Không chỉ dùng màu để truyền đạt trạng thái: luôn kèm nhãn. M
 
 Web dùng HTML/CSS/JavaScript, các UC chưa triển khai dùng dữ liệu nghiệp vụ giả và localStorage riêng `lo-vi-song-design-v1`. Windows Forms dùng dữ liệu nghiệp vụ mẫu trong bộ nhớ. UC-01 của hai giao diện, UC-02, UC-03, UC-04, UC-05 và UC-07 trên Web đã nối API; phiên chỉ giữ trong bộ nhớ và vai trò lấy từ BackEnd. Hồ sơ UC-03 phải hiển thị dữ liệu thật, có trạng thái tải/lỗi/thử lại và danh sách địa chỉ rỗng khi chưa có, không điền khách hoặc địa chỉ mẫu. Thanh chọn giao diện không cấp quyền hoặc thay thế kiểm tra quyền tại API. Xem `Docs/DangNhap.md` và `Docs/ThongTinCaNhan.md`.
 
-Phí giao 25.000 đồng chỉ là dữ liệu minh họa để xem checkout, không phải chính sách cửa hàng đã chốt. Tên bánh, giá, ảnh, khách hàng và nhân viên đều là dữ liệu trình diễn.
+Người dùng đã chốt phí giao cố định 25.000 đồng mỗi đơn cho UC-06 ngày 2026-11-30; BackEnd tính và trả tổng COD. Những màn hình chưa nối API vẫn dùng dữ liệu trình diễn.
 
 Ảnh minh họa từ Unsplash; danh sách nguồn ghi trong `Docs/GiaoDien/README.md`. Không dùng ảnh thay cho cam kết về mẫu bánh thương mại chính thức.
 
 Nếu có file trong `pages/` thì quy tắc trang đó ưu tiên phần tương ứng của Master. Các quyết định nghiệp vụ vẫn tuân theo `Docs/DatabaseSchema.md`.
 
-Giỏ UC-07 lưu theo khách đăng nhập trong SQL Server, không dùng giỏ mẫu/localStorage. Nút thêm trên menu/chi tiết gọi API; form số lượng và xác nhận xóa dùng chung hệ thống hồng–trắng. Giỏ thật chưa nối đặt đơn UC-06. Xem `Docs/GioHang.md`.
+Giỏ UC-07 lưu theo khách đăng nhập trong SQL Server, không dùng giỏ mẫu/localStorage. Nút thêm trên menu/chi tiết gọi API; form số lượng và xác nhận xóa dùng chung hệ thống hồng–trắng. Giỏ hợp lệ nối UC-06 thật: người nhận/địa chỉ, tóm tắt tiền từ BackEnd, xác nhận COD và kết quả đơn. Xem `Docs/GioHang.md` và `Docs/DatBanh.md`.

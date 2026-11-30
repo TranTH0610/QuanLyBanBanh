@@ -77,8 +77,7 @@ async function chay() {
         assert.match(await muc.locator('h3').innerText(), /Bánh <img src=x/);
         assert.match(await trang.locator('.summary .total').innerText(), /790[.,]247/);
         assert.equal(await trang.evaluate(() => window.maDoc), undefined);
-        assert.equal(await trang.locator('.summary button').isDisabled(), true);
-        assert.equal(await trang.locator('.gio-hang-that a[href="#checkout"]').count(), 0);
+        assert.equal(await trang.locator('.gio-hang-that a[href="#checkout"]').count(), 1);
         soTruongHopDat++;
 
         for (const width of [375, 768, 1440]) {

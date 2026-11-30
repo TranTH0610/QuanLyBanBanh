@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../API/LoViSong.API.csproj" />
+    <Compile Include="../DungChung/MayChuApiKiemThu.cs" Link="DungChung/MayChuApiKiemThu.cs" />
+    <Compile Include="../UC04_XemBanh/DuLieuKiemThuBanh.cs" Link="DungChung/DuLieuKiemThuBanh.cs" />
+    <Compile Include="../UC06_DatBanh/DuLieuDatBanh.cs" Link="DungChung/DuLieuDatBanh.cs" />
+    <Compile Include="../UC09_KetQuaGiaoHang/DuLieuGiaoHang.cs" Link="DungChung/DuLieuGiaoHang.cs" />
+  </ItemGroup>
+</Project>

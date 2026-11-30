@@ -1,16 +1,16 @@
 # LÒ VI SÓNG — Quản lý bán bánh
 
-Hệ thống bán bánh thành phẩm, giao hàng nội bộ và thu tiền COD. Hiện đã có schema SQL Server và bản thiết kế giao diện tương tác Web cùng ứng dụng Windows Forms dùng dữ liệu mẫu.
+Hệ thống bán bánh thành phẩm, giao hàng nội bộ và thu tiền COD. UC-01–UC-11 đã nối API–SQL Server; UC-10 có Web nhân viên và Windows Forms Admin, UC-11 quản lý nhân viên trên Windows Forms. Các nghiệp vụ tiếp theo vẫn là giao diện mẫu.
 
 ## Mở giao diện
 
-- **Web khách hàng, nhân viên, người giao hàng:** chạy `FrontEnd/StartPreview.ps1`, mở http://127.0.0.1:4173/Web/.
+- **Web:** chạy `FrontEnd/StartPreview.ps1`. Ba trang riêng: [khách hàng](http://127.0.0.1:4173/Web/KhachHang/TrangKhachHang.html), [nhân viên](http://127.0.0.1:4173/Web/NhanVien/TrangNhanVien.html), [giao hàng](http://127.0.0.1:4173/Web/NguoiGiaoHang/TrangGiaoHang.html). Dùng chung form/API đăng nhập, phiên từng tài liệu/tab độc lập.
 - **Quản lý Windows Forms:** mở `QuanLyBanBanh.sln`, chạy project `LoViSong.Desktop`; hoặc `dotnet run --project FrontEnd/Desktop/LoViSong.Desktop.csproj`.
 - [Hướng dẫn và ảnh giao diện](Docs/GiaoDien/README.md).
 - [UC và màn hình tương ứng](Docs/GiaoDien/UseCaseScreenMap.md).
 - [Hệ thống thiết kế hồng–trắng](design-system/lo-vi-song/MASTER.md).
 
-UC-01 trên Web và Windows Forms; UC-02 đăng ký, UC-03 thông tin cá nhân, UC-04 xem bánh, UC-05 tìm/lọc bánh và UC-07 giỏ hàng trên Web đã nối API với SQL Server. Các màn hình nghiệp vụ khác vẫn dùng dữ liệu minh họa. Windows Forms dùng .NET 8 có sẵn trên máy; Web buildless chưa cố định framework triển khai chính thức.
+UC-01 trên Web và Windows Forms; UC-02–UC-08 cho khách, UC-09 cho giao hàng và [UC-10 đối soát COD](Docs/DoiSoatCOD.md) cho nhân viên/Admin đã nối API thật. Windows Forms dùng .NET 8; Web buildless chưa cố định framework triển khai chính thức.
 
 ## Giao diện
 
@@ -53,9 +53,11 @@ Web đã nối [đăng ký khách hàng UC-02](Docs/DangKy.md), tạo tài kho�
 
 [UC-03 thông tin cá nhân](Docs/ThongTinCaNhan.md) đọc/sửa đúng hồ sơ của chủ phiên, thêm/sửa địa chỉ và đặt mặc định. Cập nhật không làm thay đổi thông tin nhận hàng trong đơn cũ.
 
-[UC-04 xem bánh](Docs/XemBanh.md) đã đọc danh sách/chi tiết và khả dụng thật, không cần đăng nhập. Database chưa có bánh thường trực nên menu trống sau kiểm tra.
+[UC-04 xem bánh](Docs/XemBanh.md) đã đọc danh sách/chi tiết và khả dụng thật, không cần đăng nhập. Ngày 2026-11-30 đã nhập 8 bánh, 5 danh mục cùng dữ liệu mẫu cũ Web/Desktop theo yêu cầu người dùng; xem [quy tắc và kết quả nhập](Docs/DatabaseSchema.md#dữ-liệu-mẫu-đã-gộp-ngày-2026-11-30).
 
-[UC-07 giỏ hàng](Docs/GioHang.md) đã nối thêm theo lựa chọn của người dùng: xem/thêm/sửa số lượng/xóa bánh thật theo khách đăng nhập. Không giữ tồn khi thêm giỏ; chưa triển khai tạo đơn UC-06.
+[UC-07 giỏ hàng](Docs/GioHang.md) đã nối thêm theo lựa chọn của người dùng: xem/thêm/sửa số lượng/xóa bánh thật theo khách đăng nhập. Không giữ tồn khi thêm giỏ. [UC-06 đặt bánh](Docs/DatBanh.md) đã nối API/SQL Server: kiểm tra giá/tồn, giữ lượng và tạo đơn COD trong một transaction, phí cố định 25.000đ do BackEnd tính.
+
+[UC-09 kết quả giao hàng](Docs/UseCaseMapping.md#uc-09-đã-triển-khai) đã nối trang người giao với phân công thật, giao thành công/thu đủ COD/chốt tồn và báo giao thất bại; đã đối chiếu sơ đồ lớp và sequence 3.34–3.36. UC-13 phân công/đóng gói/giao lại chưa triển khai trong bước này.
 
 ## SQL Server trong Docker
 

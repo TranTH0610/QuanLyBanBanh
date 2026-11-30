@@ -27,6 +27,11 @@ public static class Program
         builder.Services.ThemDichVuXemBanh();
         builder.Services.ThemDichVuTimKiemBanh();
         builder.Services.ThemDichVuGioHang();
+        builder.Services.ThemDichVuDatBanh(builder.Configuration);
+        builder.Services.ThemDichVuTheoDoiVaHuyDon();
+        builder.Services.ThemDichVuKetQuaGiaoHang();
+        builder.Services.ThemDichVuDoiSoatCOD();
+        builder.Services.ThemDichVuQuanLyNhanVien();
         builder.Services.AddCors(tuyChon =>
         {
             tuyChon.AddPolicy("WebApi", chinhSach => chinhSach

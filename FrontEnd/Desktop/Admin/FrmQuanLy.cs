@@ -1,4 +1,5 @@
 using System.Drawing.Drawing2D;
+using LoViSong.Contracts.Responses.DungChung.UC01_DangNhap;
 using LoViSong.Desktop.DungChung;
 using LoViSong.Desktop.Admin.UC10_DoiSoatCOD;
 using LoViSong.Desktop.Admin.UC11_QuanLyNhanVien;
@@ -13,8 +14,11 @@ internal sealed class FrmQuanLy : Form
     private readonly Panel content=new() { Dock=DockStyle.Fill };
     private readonly Label breadcrumb=Theme.Label("Quản lý cửa hàng  /  Tổng quan",10);
     private readonly Dictionary<string,NavButton> navigation=[];
-    public FrmQuanLy()
+    private readonly PhanHoiDangNhap? phienHienTai;
+
+    public FrmQuanLy(PhanHoiDangNhap? phien = null)
     {
+        phienHienTai = phien;
         Text="LÒ VI SÓNG — Quản lý tiệm bánh";Font=Theme.Body;ForeColor=Theme.Ink;BackColor=Theme.Background;StartPosition=FormStartPosition.CenterScreen;ClientSize=new Size(1360,850);MinimumSize=new Size(1120,740);AutoScaleMode=AutoScaleMode.Dpi;
         var root=new TableLayoutPanel { Dock=DockStyle.Fill,ColumnCount=2,RowCount=2,Margin=Padding.Empty };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,245));root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));root.RowStyles.Add(new RowStyle(SizeType.Absolute,78));root.RowStyles.Add(new RowStyle(SizeType.Percent,100));
@@ -25,7 +29,7 @@ internal sealed class FrmQuanLy : Form
         var menu=new[]{("overview","Tổng quan"),("cakes","Quản lý bánh"),("stock","Tồn bánh"),("staff","Quản lý nhân viên"),("customers","Quản lý khách hàng"),("cod","Đối soát COD"),("reports","Báo cáo thống kê")};
         foreach(var (key,label) in menu){var b=new NavButton(label,key){Size=new Size(214,46),Margin=new Padding(0,0,0,7)};b.Click+=(_,_)=>ShowPage(key);navigation[key]=b;nav.Controls.Add(b);}
         var footer = Theme.Label(
-            "DỮ LIỆU NGHIỆP VỤ MẪU\n\nĐăng nhập qua BackEnd API.\nCác chức năng khác chưa nối API.",
+            "LÒ VI SÓNG\n\nUC-10, UC-11 dùng dữ liệu API.\nCác mục khác là giao diện mẫu.",
             8.5f, Theme.Muted);
         footer.Dock = DockStyle.Bottom;
         footer.Height = 115;
@@ -51,7 +55,7 @@ internal sealed class FrmQuanLy : Form
 
     public void ShowPage(string key)
     {
-        UserControl page=key switch { "cakes"=>new UcQuanLyBanh(),"stock"=>new UcTonBanh(),"staff"=>new UcNhanVien(),"customers"=>new UcKhachHang(),"cod"=>new UcDoiSoat(),"reports"=>new UcBaoCao(),_=>new UcTongQuan() };
+        UserControl page=key switch { "cakes"=>new UcQuanLyBanh(),"stock"=>new UcTonBanh(),"staff"=>new UcNhanVien(phienHienTai),"customers"=>new UcKhachHang(),"cod"=>new UcDoiSoat(phienHienTai),"reports"=>new UcBaoCao(),_=>new UcTongQuan() };
         content.SuspendLayout();foreach(Control old in content.Controls.Cast<Control>().ToArray()){content.Controls.Remove(old);old.Dispose();}page.Dock=DockStyle.Fill;content.Controls.Add(page);content.ResumeLayout();
         foreach(var (id,button) in navigation){button.Selected=id==key;button.Invalidate();}
         breadcrumb.Text="Quản lý cửa hàng  /  "+(navigation.TryGetValue(key,out var selected)?selected.Text:"Tổng quan");

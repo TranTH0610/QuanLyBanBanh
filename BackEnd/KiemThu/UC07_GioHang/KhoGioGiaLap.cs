@@ -5,6 +5,18 @@ namespace LoViSong.KiemThu.UC07_GioHang;
 /// <summary>Kho thử chỉ chép dữ liệu; cố ý không kiểm tra tồn/cộng số lượng để kiểm chứng hành vi Domain.</summary>
 internal sealed class KhoGioGiaLap : IKhoGioHang, IKhoMucGioHang, IKhoBanh, IKhoDanhMucBanh, IKhoTonBanh
 {
+    /// <summary>Giỏ không chốt bán; chỉ xử lý giao thành công mới được chốt.</summary>
+    public void ChotSoLuongBan(int maBanh, int soLuong)
+    {
+        throw new NotSupportedException("Giỏ hàng không chốt bán.");
+    }
+
+    /// <summary>Giỏ hàng không hoàn lượng giữ; nghiệp vụ này thuộc xử lý đơn.</summary>
+    public void HoanSoLuong(int maBanh, int soLuong)
+    {
+        throw new NotSupportedException("Giỏ hàng không hoàn lượng giữ.");
+    }
+
     public List<MucGioHang> CacMuc { get; } = [];
     public int SoLanGhi { get; private set; }
     public string TrangThaiBanh { get; set; } = "DANG_BAN";
@@ -130,5 +142,11 @@ internal sealed class KhoGioGiaLap : IKhoGioHang, IKhoMucGioHang, IKhoBanh, IKho
         }
 
         return ketQua;
+    }
+
+    /// <summary>Kiểm tra giỏ không giữ tồn; gọi vào đây là sai phạm vi UC-07.</summary>
+    public bool GiuSoLuong(int maBanh, int soLuong)
+    {
+        throw new NotSupportedException();
     }
 }

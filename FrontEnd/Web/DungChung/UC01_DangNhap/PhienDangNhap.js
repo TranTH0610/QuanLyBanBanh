@@ -56,6 +56,13 @@ export function layDuongDanSauDangNhap(duongDanQuayLai = '') {
     }
 
     if (phien?.vaiTro === 'KHACH_HANG') {
+        const [trang, truyVan = ''] = duongDanQuayLai.split('?');
+        const maDon = new URLSearchParams(truyVan).get('maDon');
+        // Chấp nhận cả mã mẫu cũ LVS1024 và mã đơn mới; trang quay lại vẫn thuộc danh sách cố định.
+        if (['checkout', 'orders'].includes(trang) && /^LVS[A-Z0-9]{1,27}$/.test(maDon || '')) {
+            return trang + '?maDon=' + encodeURIComponent(maDon);
+        }
+
         return ['orders', 'profile', 'checkout', 'cart'].includes(duongDanQuayLai)
             ? duongDanQuayLai
             : 'menu';

@@ -1,34 +1,178 @@
-using System.Text.RegularExpressions;
+using LoViSong.Contracts.Requests.Admin.UC11_QuanLyNhanVien;
+using LoViSong.Contracts.Responses.Admin.UC11_QuanLyNhanVien;
+using LoViSong.Contracts.Responses.DungChung.UC01_DangNhap;
+using LoViSong.Desktop.ApiClients.Admin.UC11_QuanLyNhanVien;
 using LoViSong.Desktop.DungChung;
 
 namespace LoViSong.Desktop.Admin.UC11_QuanLyNhanVien;
 
+/// <summary>UC-11 trên Windows Forms, đọc/ghi nhân viên qua BackEnd API.</summary>
 internal sealed class UcNhanVien : DesignPage
 {
-    private readonly DataGridView grid=Theme.Grid("Nhân viên","Số điện thoại","Tên đăng nhập","Vai trò","Trạng thái");
-    private readonly TextBox search=Theme.Search("Tìm tên, số điện thoại hoặc tài khoản...");
-    public UcNhanVien() : base("Đội ngũ LÒ VI SÓNG", "Hồ sơ và tài khoản làm việc. Không gồm chấm công, tuyển dụng hoặc tính lương.")
+    private readonly KhachQuanLyNhanVien khach;
+    private readonly CancellationTokenSource huy = new();
+    private readonly DataGridView bang = Theme.Grid("Nhân viên", "Điện thoại", "Tên đăng nhập", "Vai trò", "Trạng thái");
+    private readonly TextBox tuKhoa = Theme.Search("Tên, điện thoại hoặc tài khoản");
+    private readonly Label thongBao = Theme.Label("", 9, Theme.Muted);
+    private readonly Button traCuu = Theme.Button("Tra cứu", true);
+    private readonly Button them = Theme.Button("+ Thêm nhân viên");
+    private bool dangXuLy;
+
+    /// <summary>Nhận phiên từ cửa sổ quản lý, không dùng DesignData.</summary>
+    public UcNhanVien(PhanHoiDangNhap? phien = null)
+        : base("Đội ngũ LÒ VI SÓNG", "Quản lý hồ sơ, vai trò và quyền truy cập của nhân viên.")
     {
-        Theme.ActionColumn(grid,"Cập nhật");Theme.ActionColumn(grid,"Khóa / Mở");Theme.PaintStatus(grid,4);search.TextChanged+=(_,_)=>RefreshRows();
-        grid.Columns[0].MinimumWidth=180;grid.Columns[1].MinimumWidth=130;grid.Columns[2].MinimumWidth=145;grid.Columns[3].MinimumWidth=185;grid.Columns[4].MinimumWidth=110;
-        var add=Theme.Button("+ Thêm nhân viên");add.Width=180;add.Click+=(_,_)=>Edit(null);
-        Body.Controls.Add(Theme.ListPanel(grid,Theme.Toolbar(search,add)));
-        grid.CellClick+=(_,e)=>{if(e.RowIndex<0||grid.Rows[e.RowIndex].Tag is not PersonSample p)return;if(e.ColumnIndex==5)Edit(p);else if(e.ColumnIndex==6&&MessageBox.Show(this,$"{(p.Active?"Khóa":"Mở")} tài khoản {p.Name}?\nLịch sử xử lý đơn và COD được giữ nguyên.","Xác nhận",MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes){p.Active=!p.Active;DesignData.Log((p.Active?"Mở":"Khóa")+" tài khoản "+p.Name);RefreshRows();}};
-        RefreshRows();
-    }
-    private void RefreshRows(){grid.Rows.Clear();foreach(var p in DesignData.Employees.Where(p=>(p.Name+p.Phone+p.Username).Contains(search.Text.Trim(),StringComparison.OrdinalIgnoreCase))){int row=grid.Rows.Add(p.Name,p.Phone,p.Username,p.Role=="GIAO_HANG"?"Người giao hàng":"Nhân viên cửa hàng",p.Active?"Hoạt động":"Đã khóa");grid.Rows[row].Tag=p;}}
-    private void Edit(PersonSample? person)
-    {
-        var fields=new List<EditField> { new("name","Họ và tên",person?.Name??"",true),new("phone","Số điện thoại",person?.Phone??"",true),new("username","Tên đăng nhập",person?.Username??"",true),new("role","Vai trò",person?.Role=="GIAO_HANG"?"Người giao hàng":"Nhân viên cửa hàng",true,["Nhân viên cửa hàng","Người giao hàng"]) };
-        if(person is null)fields.Add(new("password","Mật khẩu khởi tạo (chỉ minh họa)","",true,Password:true));
-        using var dialog=new EditorDialog(person is null?"Tạo tài khoản nhân viên":"Cập nhật nhân viên","Mật khẩu mẫu không được lưu; chưa có xác thực thật.",fields,values=>
+        khach = new KhachQuanLyNhanVien(phien);
+        Theme.ActionColumn(bang, "Cập nhật");
+        Theme.ActionColumn(bang, "Khóa / Mở");
+        Theme.PaintStatus(bang, 4);
+        bang.Name = "DanhSachNhanVien";
+        bang.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+        bang.Columns[0].MinimumWidth = 150;
+        bang.Columns[2].MinimumWidth = 145;
+        bang.Columns[2].AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells;
+        bang.Columns[3].MinimumWidth = 150;
+        tuKhoa.Name = "TuKhoaNhanVien";
+        tuKhoa.MaxLength = 150;
+        them.Width = 185;
+        them.Name = "ThemNhanVien";
+        traCuu.Name = "TraCuuNhanVien";
+        thongBao.Name = "ThongBaoDanhSachNhanVien";
+        thongBao.Dock = DockStyle.Fill;
+        Body.Controls.Add(Theme.Vertical((Theme.Toolbar(tuKhoa, traCuu, them), 62),
+            (thongBao, 34), (Theme.ListPanel(bang), -1)));
+        Load += async (_, _) => await TaiAsync();
+        traCuu.Click += async (_, _) => await TaiAsync();
+        them.Click += async (_, _) => await MoHoSoAsync(null);
+        bang.CellClick += async (_, suKien) =>
         {
-            if(person is null&&values["password"].Length<8)return "Mật khẩu mẫu cần tối thiểu 8 ký tự.";
-            if(values["name"].Length>100||values["username"].Length>50)return "Tên tối đa 100 ký tự; tên đăng nhập tối đa 50 ký tự.";
-            if(!Regex.IsMatch(values["phone"],@"^[0-9+ ]{9,15}$"))return "Số điện thoại chưa hợp lệ.";
-            if(DesignData.Employees.Any(p=>p.Id!=person?.Id&&(p.Phone==values["phone"]||p.Username.Equals(values["username"],StringComparison.OrdinalIgnoreCase))))return "Số điện thoại hoặc tên đăng nhập đã tồn tại.";
-            var p=person??new PersonSample { Id=DesignData.Employees.Max(x=>x.Id)+1 };p.Name=values["name"];p.Phone=values["phone"];p.Username=values["username"];p.Role=values["role"]=="Người giao hàng"?"GIAO_HANG":"NHAN_VIEN";if(person is null)DesignData.Employees.Add(p);DesignData.Log("Lưu hồ sơ "+p.Name);return null;
-        });
-        if(dialog.ShowDialog(this)==DialogResult.OK)RefreshRows();
+            if (suKien.RowIndex < 0 || bang.Rows[suKien.RowIndex].Tag is not PhanHoiNhanVien nhanVien)
+            {
+                return;
+            }
+
+            if (suKien.ColumnIndex == 5)
+            {
+                await MoHoSoAsync(nhanVien.MaNhanVien);
+            }
+            else if (suKien.ColumnIndex == 6)
+            {
+                await DoiTrangThaiAsync(nhanVien.MaNhanVien);
+            }
+        };
+    }
+
+    /// <summary>Tải bảng thật, hiển thị rõ trạng thái đang tải/rỗng/lỗi.</summary>
+    internal async Task TaiAsync()
+    {
+        traCuu.Enabled = false;
+        bang.Rows.Clear();
+        thongBao.Text = "Đang tải nhân viên…";
+        try
+        {
+            var danhSach = await khach.LayDanhSachAsync(tuKhoa.Text.Trim(), huy.Token);
+            foreach (var nhanVien in danhSach)
+            {
+                string vaiTro = nhanVien.VaiTro == "GIAO_HANG" ? "Người giao hàng" : "Nhân viên cửa hàng";
+                string trangThai = nhanVien.TrangThaiTaiKhoan switch
+                {
+                    "ACTIVE" => "Hoạt động",
+                    "LOCKED" => "Đã khóa",
+                    _ => "Ngừng hoạt động"
+                };
+                int viTri = bang.Rows.Add(nhanVien.HoTen, nhanVien.SoDienThoai, nhanVien.TenDangNhap, vaiTro, trangThai);
+                bang.Rows[viTri].Tag = nhanVien;
+            }
+
+            thongBao.Text = danhSach.Count == 0 ? "Không có nhân viên phù hợp." : $"{danhSach.Count} nhân viên";
+        }
+        catch (OperationCanceledException) when (huy.IsCancellationRequested) { }
+        catch (Exception loi)
+        {
+            thongBao.Text = loi is OperationCanceledException ? "Kết nối quá hạn. Bấm Tra cứu để thử lại." : loi.Message;
+        }
+        finally
+        {
+            if (!IsDisposed)
+            {
+                traCuu.Enabled = true;
+            }
+        }
+    }
+
+    /// <summary>Mở form tạo hoặc đọc lại hồ sơ trước khi sửa.</summary>
+    private async Task MoHoSoAsync(int? maNhanVien)
+    {
+        if (dangXuLy)
+        {
+            return;
+        }
+        dangXuLy = true;
+        try
+        {
+            var nhanVien = maNhanVien.HasValue ? await khach.XemChiTietAsync(maNhanVien.Value, huy.Token) : null;
+            using FrmNhanVien hop = new(khach, nhanVien);
+            hop.ShowDialog(this);
+            await TaiAsync();
+        }
+        catch (OperationCanceledException) when (huy.IsCancellationRequested) { }
+        catch (Exception loi)
+        {
+            thongBao.Text = loi.Message;
+        }
+        finally
+        {
+            dangXuLy = false;
+        }
+    }
+
+    /// <summary>Xác nhận khóa/mở; không xóa hồ sơ hoặc lịch sử.</summary>
+    private async Task DoiTrangThaiAsync(int maNhanVien)
+    {
+        if (dangXuLy)
+        {
+            return;
+        }
+        dangXuLy = true;
+        try
+        {
+            var nhanVien = await khach.XemChiTietAsync(maNhanVien, huy.Token);
+            bool khoa = nhanVien.TrangThaiTaiKhoan == "ACTIVE";
+            string thaoTac = khoa ? "Khóa" : "Mở";
+            if (MessageBox.Show(this, thaoTac + " tài khoản " + nhanVien.TenDangNhap + "?",
+                "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            {
+                return;
+            }
+
+            await khach.CapNhatAsync(maNhanVien, new YeuCauCapNhatNhanVien
+            {
+                HoTen = nhanVien.HoTen,
+                SoDienThoai = nhanVien.SoDienThoai,
+                LoaiNhanVien = nhanVien.LoaiNhanVien,
+                TrangThaiTaiKhoan = khoa ? "LOCKED" : "ACTIVE"
+            }, huy.Token);
+            await TaiAsync();
+        }
+        catch (OperationCanceledException) when (huy.IsCancellationRequested) { }
+        catch (Exception loi)
+        {
+            thongBao.Text = loi.Message;
+        }
+        finally
+        {
+            dangXuLy = false;
+        }
+    }
+
+    /// <summary>Hủy yêu cầu khi rời màn hình.</summary>
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            huy.Cancel();
+            khach.Dispose();
+        }
+        base.Dispose(disposing);
     }
 }

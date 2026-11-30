@@ -1,6 +1,6 @@
 # UC-07 — Giỏ hàng dùng bánh thật
 
-Ngày 2026-11-29. Người dùng đồng ý nối thêm giỏ với bánh thật trong bước UC-04 để tránh trùng mã với dữ liệu mẫu. Đã triển khai xem, thêm, sửa số lượng và xóa mục qua API/SQL Server. Không thay schema 17 bảng/104 cột; chưa triển khai đặt đơn UC-06.
+Ngày 2026-11-29. Người dùng đồng ý nối thêm giỏ với bánh thật trong bước UC-04 để tránh trùng mã với dữ liệu mẫu. Đã triển khai xem, thêm, sửa số lượng và xóa mục qua API/SQL Server. Không thay schema 17 bảng/104 cột. Ngày 2026-11-30 đã nối đặt đơn thật [UC-06](DatBanh.md).
 
 ## Vị trí và lớp dùng lại
 
@@ -39,7 +39,7 @@ Phản hồi thành công 200 trả danh sách mục, tổng số lượng và t
 - Lần thêm đầu tạo GIO_HANG và mục trong cùng transaction, bên trong phương thức `ThemBanh`; không thêm phương thức tạo giỏ công khai ngoài sơ đồ.
 - Khóa theo khách trước mỗi lần ghi để hai yêu cầu đồng thời không tạo hai giỏ hoặc cộng thiếu số lượng. Khi thêm, Domain kiểm tra **số đã có + số thêm** không vượt khả dụng; phép cộng dùng `long` để không tràn INT. DAL lưu số lượng cuối và kiểm tra lại điều kiện ghi.
 - Chỉ thêm/sửa khi bánh `DANG_BAN`, danh mục `ACTIVE`, có tồn khả dụng. Lỗi không làm mất số lượng đã lưu. Hai khách có giỏ riêng.
-- Thêm lấy đơn giá hiện hành từ BackEnd. Sửa số lượng giữ giá tạm tính trong giỏ. Khi làm UC-06 phải kiểm tra lại giá và tồn trước tạo đơn.
+- Thêm lấy đơn giá hiện hành từ BackEnd. Sửa số lượng giữ giá tạm tính trong giỏ. UC-06 kiểm tra lại giá và tồn trước tạo đơn.
 - Giỏ không giữ, trừ hoặc hoàn tồn. Đưa bánh vào giỏ chưa bảo đảm bánh còn đến lúc đặt đơn.
 - Bánh ngừng bán sau khi đã thêm vẫn nằm trong giỏ, có cảnh báo và xóa được. Không tự xóa mục khi xem.
 - `GioHang.TinhTongTienTamTinh()` tính tổng từ `MucGioHang.TinhTienDong()` trên cùng danh sách vừa đọc để luôn khớp phản hồi. Không tính từ giá/tổng do FrontEnd gửi.
@@ -71,7 +71,7 @@ Chạy API và Web theo README. Mở `http://127.0.0.1:4173/Web/#menu`, đăng n
 
 Bộ đếm trên thanh điều hướng lấy từ API và gắn với phiên trong bộ nhớ, không dùng `state.cart`, `state.products` hoặc localStorage. Đăng xuất/hết phiên xóa bộ đếm và hủy phản hồi chờ; JWT cũ trả 401 không được xóa phiên mới. Tải lại cả Web cần đăng nhập lại, sau đó giỏ vẫn được đọc từ database.
 
-Nút “Đặt bánh chưa mở” bị vô hiệu hóa. Không chuyển giỏ thật vào checkout mẫu. UC-06 và màn hình đơn/nhân viên/giao hàng còn dùng dữ liệu minh họa. Database chưa có bánh thường trực sau khi dọn kiểm tra nên menu thật đang trống; chưa thêm dữ liệu bán hàng thay người dùng.
+Giỏ hợp lệ có nút **Tiến hành đặt bánh** dẫn tới UC-06 thật; mục không hợp lệ cần điều chỉnh trước. Giỏ không giữ tồn; UC-06 mới giữ lượng trong transaction tạo đơn và dọn giỏ sau thành công. UC-08 đã nối đơn thật; giao hàng UC-09 đã nối API thật; xử lý đơn nhân viên UC-13 vẫn là mẫu. Ngày 2026-11-30 đã nhập 8 bánh từ bản gộp Web/Desktop theo yêu cầu người dùng; xem DatabaseSchema.md.
 
 ## Kiểm tra đúng phạm vi
 

@@ -156,7 +156,7 @@ internal sealed class FrmDangNhap : Form
 
             _matKhau.Clear();
             Hide();
-            using FrmQuanLy quanLy = new();
+            using FrmQuanLy quanLy = new(phien);
             quanLy.HienThiTaiKhoan(phien.TenDangNhap);
             quanLy.ShowDialog();
             Close();

@@ -78,7 +78,10 @@ Kết quả xác minh bước 1 ngày 2026-11-29: API và DAL build thành công
 
 ## Thư viện và nguồn đối chiếu
 
+- UC-06 đặt bánh: [Docs/DatBanh.md](../../Docs/DatBanh.md). Khách đăng nhập dùng `GET /api/khach-hang/dat-banh/xem-truoc`, `POST /api/khach-hang/dat-banh`, `GET /api/khach-hang/dat-banh/ket-qua/{maDon}`. Cấu hình `DatBanh:PhiGiaoHang` là 25000 theo quyết định người dùng; API tự tính tổng và không nhận tiền/phí từ Web.
 - .NET 8 dùng cùng phiên bản đích với project hiện có trên máy.
 - [Microsoft.Data.SqlClient 6.1.7](https://www.nuget.org/packages/Microsoft.Data.SqlClient/6.1.7): thư viện kết nối SQL Server trong DAL.
 - [Health checks ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks?view=aspnetcore-8.0): cơ chế kiểm tra kết nối của API.
 - Schema và quy tắc nghiệp vụ: [Docs/DatabaseSchema.md](../../Docs/DatabaseSchema.md).
+
+- UC-10 đối soát COD đã nối Web nhân viên và Windows Forms Admin: [API, quyền, lớp và kiểm tra](../../Docs/DoiSoatCOD.md). Khởi động lại API để nạp controller mới.

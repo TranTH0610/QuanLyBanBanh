@@ -1,11 +1,12 @@
 import { guiJson } from './KhachHttp.js';
 import { layPhienDangNhap, xoaPhienDangNhap } from '../../DungChung/UC01_DangNhap/PhienDangNhap.js';
 
-/** Gửi JSON của khách đăng nhập; dùng chung xử lý lỗi và hết phiên cho các UC. */
-export async function guiJsonCoPhien(duongDan, phuongThuc, duLieu, tinHieuHuy) {
+/** Gửi JSON của vai trò yêu cầu; mặc định khách hàng, dùng chung xử lý lỗi và hết phiên. */
+export async function guiJsonCoPhien(duongDan, phuongThuc, duLieu, tinHieuHuy, vaiTroCan = 'KHACH_HANG') {
     const phien = layPhienDangNhap();
-    if (!phien || phien.vaiTro !== 'KHACH_HANG') {
-        throw new Error('Vui lòng đăng nhập bằng tài khoản khách hàng.');
+    if (!phien || phien.vaiTro !== vaiTroCan) {
+        const tenVaiTro = ({ GIAO_HANG: 'giao hàng', NHAN_VIEN: 'nhân viên' })[vaiTroCan] || 'khách hàng';
+        throw new Error('Vui lòng đăng nhập bằng tài khoản ' + tenVaiTro + '.');
     }
 
     const phanHoi = await guiJson(duongDan, duLieu, tinHieuHuy, {
@@ -25,7 +26,9 @@ export async function guiJsonCoPhien(duongDan, phuongThuc, duLieu, tinHieuHuy) {
     const noiDung = await phanHoi.json().catch(() => null);
     if (!phanHoi.ok) {
         const cacLoi = Object.values(noiDung?.errors || {}).flat();
-        throw new Error(cacLoi[0] || noiDung?.title || 'Chưa thể xử lý yêu cầu. Vui lòng thử lại.');
+        const loi = new Error(cacLoi[0] || noiDung?.title || 'Chưa thể xử lý yêu cầu. Vui lòng thử lại.');
+        loi.maHttp = phanHoi.status;
+        throw loi;
     }
 
     return noiDung;

@@ -1,0 +1,451 @@
+{
+  "nguon": [
+    "FrontEnd/Web/DungChung/store.js",
+    "FrontEnd/Desktop/DungChung/DesignData.cs"
+  ],
+  "thoiDiemChup": "2026-11-30T05:14:16.678Z",
+  "products": [
+    {
+      "id": 1,
+      "name": "Strawberry Cloud",
+      "category": "Bánh kem",
+      "price": 285000,
+      "stock": 18,
+      "reserved": 1,
+      "image": "strawberry",
+      "badge": "Được yêu thích",
+      "active": true,
+      "description": "Lớp kem mềm nhẹ, cốt bánh bông lan và dâu tây tươi. Một chút chua thanh cân bằng vị ngọt dịu, dành cho những cuộc hẹn thật xinh."
+    },
+    {
+      "id": 2,
+      "name": "Berry Garden Tart",
+      "category": "Bánh nướng",
+      "price": 325000,
+      "stock": 12,
+      "reserved": 1,
+      "image": "berry",
+      "badge": "Mới ra lò",
+      "active": true,
+      "description": "Vỏ bánh nướng thơm giòn ôm trọn phần nhân trái mọng chua ngọt. Được chuẩn bị sẵn và đóng hộp cẩn thận trước khi giao."
+    },
+    {
+      "id": 3,
+      "name": "Chocolate Celebration",
+      "category": "Bánh chocolate",
+      "price": 395000,
+      "stock": 9,
+      "reserved": 1,
+      "image": "celebration",
+      "badge": "Cho ngày đặc biệt",
+      "active": true,
+      "description": "Cốt chocolate đậm đà kết hợp lớp kem cacao mềm mượt. Chiếc bánh ngọt ngào để cùng nhau lưu lại những khoảnh khắc đáng nhớ."
+    },
+    {
+      "id": 4,
+      "name": "Little Cloud Cupcake",
+      "category": "Cupcake",
+      "price": 45000,
+      "stock": 30,
+      "reserved": 4,
+      "image": "cupcake",
+      "badge": "Nhỏ xinh",
+      "active": true,
+      "description": "Một phần cupcake nhỏ xinh với lớp kem mềm. Vừa đủ ngọt cho giờ nghỉ, một món quà nhỏ hay một buổi chiều chậm rãi."
+    },
+    {
+      "id": 5,
+      "name": "Chocolate Daydream",
+      "category": "Bánh chocolate",
+      "price": 315000,
+      "stock": 14,
+      "reserved": 1,
+      "image": "chocolate",
+      "badge": "Đậm vị cacao",
+      "active": true,
+      "description": "Chocolate đậm đà cùng cốt bánh mềm ẩm. Một lựa chọn dễ thương dành cho những ai luôn để dành chỗ cho món tráng miệng."
+    },
+    {
+      "id": 6,
+      "name": "Butter Croissant",
+      "category": "Bánh nướng",
+      "price": 39000,
+      "stock": 24,
+      "reserved": 0,
+      "image": "croissant",
+      "badge": "Thơm bơ",
+      "active": true,
+      "description": "Các lớp bánh mỏng nhẹ, bên ngoài giòn và thơm hương bơ. Bánh thành phẩm sẵn sàng cho một bữa sáng thong thả."
+    },
+    {
+      "id": 7,
+      "name": "Sweet Berry Cup",
+      "category": "Bánh mousse",
+      "price": 65000,
+      "stock": 16,
+      "reserved": 2,
+      "image": "dessert",
+      "badge": "Ngọt ngào vừa đủ",
+      "active": true,
+      "description": "Kem mềm và trái mọng trong một phần tráng miệng nhỏ. Được đóng gói riêng, phù hợp để thưởng thức hoặc gửi tặng."
+    },
+    {
+      "id": 8,
+      "name": "Little Butter Bun",
+      "category": "Bánh nướng",
+      "price": 35000,
+      "stock": 0,
+      "reserved": 0,
+      "image": "bakery",
+      "badge": "Hẹn bạn mẻ sau",
+      "active": true,
+      "description": "Bánh bơ mềm thơm, một món bánh quen thuộc cho cả nhà. Hiện đã hết số lượng khả dụng, bạn có thể quay lại sau."
+    }
+  ],
+  "customers": [
+    {
+      "id": 1,
+      "name": "Nguyễn An Nhiên",
+      "phone": "0901234567",
+      "email": "annhien@example.test",
+      "address": "24 Nguyễn Thị Minh Khai, Phường Sài Gòn, TP. HCM",
+      "active": true
+    },
+    {
+      "id": 2,
+      "name": "Trần Minh Anh",
+      "phone": "0902345678",
+      "email": null,
+      "address": "16 Võ Văn Tần, Phường Xuân Hòa, TP. HCM",
+      "active": true
+    }
+  ],
+  "staff": [
+    {
+      "id": 1,
+      "name": "Lê Gia Huy",
+      "phone": "0903456789",
+      "username": "giaohang01",
+      "role": "GIAO_HANG",
+      "active": true
+    },
+    {
+      "id": 2,
+      "name": "Phạm Thu Hà",
+      "phone": "0904567890",
+      "username": "nhanvien01",
+      "role": "NHAN_VIEN",
+      "active": true
+    }
+  ],
+  "orders": [
+    {
+      "id": 1024,
+      "code": "LVS1024",
+      "customerId": 1,
+      "status": "CHO_XAC_NHAN",
+      "recipient": "Nguyễn An Nhiên",
+      "phone": "0901234567",
+      "address": "24 Nguyễn Thị Minh Khai, Phường Sài Gòn, TP. HCM",
+      "note": "",
+      "fee": 25000,
+      "total": 310000,
+      "created": "2026-11-30T05:14:16.671Z",
+      "items": [
+        {
+          "productId": 1,
+          "name": "Strawberry Cloud",
+          "price": 285000,
+          "qty": 1,
+          "image": "strawberry"
+        }
+      ],
+      "driverId": null,
+      "attempt": 0,
+      "history": [
+        {
+          "status": "CHO_XAC_NHAN",
+          "at": "2026-11-30T05:14:16.671Z",
+          "note": "Đã nhận yêu cầu đặt bánh."
+        },
+        {
+          "status": "CHO_XAC_NHAN",
+          "at": "2026-11-30T05:14:16.671Z",
+          "note": "Dữ liệu minh họa cho bản thiết kế."
+        }
+      ],
+      "receipt": null
+    },
+    {
+      "id": 1025,
+      "code": "LVS1025",
+      "customerId": 2,
+      "status": "CHO_XAC_NHAN",
+      "recipient": "Trần Minh Anh",
+      "phone": "0902345678",
+      "address": "16 Võ Văn Tần, Phường Xuân Hòa, TP. HCM",
+      "note": "",
+      "fee": 25000,
+      "total": 205000,
+      "created": "2026-11-30T05:14:16.677Z",
+      "items": [
+        {
+          "productId": 4,
+          "name": "Little Cloud Cupcake",
+          "price": 45000,
+          "qty": 4,
+          "image": "cupcake"
+        }
+      ],
+      "driverId": null,
+      "attempt": 0,
+      "history": [
+        {
+          "status": "CHO_XAC_NHAN",
+          "at": "2026-11-30T05:14:16.677Z",
+          "note": "Đã nhận yêu cầu đặt bánh."
+        },
+        {
+          "status": "CHO_XAC_NHAN",
+          "at": "2026-11-30T05:14:16.677Z",
+          "note": "Dữ liệu minh họa cho bản thiết kế."
+        }
+      ],
+      "receipt": null
+    },
+    {
+      "id": 1026,
+      "code": "LVS1026",
+      "customerId": 2,
+      "status": "DA_XAC_NHAN",
+      "recipient": "Trần Minh Anh",
+      "phone": "0902345678",
+      "address": "16 Võ Văn Tần, Phường Xuân Hòa, TP. HCM",
+      "note": "",
+      "fee": 25000,
+      "total": 420000,
+      "created": "2026-11-30T05:14:16.677Z",
+      "items": [
+        {
+          "productId": 3,
+          "name": "Chocolate Celebration",
+          "price": 395000,
+          "qty": 1,
+          "image": "celebration"
+        }
+      ],
+      "driverId": null,
+      "attempt": 0,
+      "history": [
+        {
+          "status": "CHO_XAC_NHAN",
+          "at": "2026-11-30T05:14:16.677Z",
+          "note": "Đã nhận yêu cầu đặt bánh."
+        },
+        {
+          "status": "DA_XAC_NHAN",
+          "at": "2026-11-30T05:14:16.677Z",
+          "note": "Dữ liệu minh họa cho bản thiết kế."
+        }
+      ],
+      "receipt": null
+    },
+    {
+      "id": 1027,
+      "code": "LVS1027",
+      "customerId": 1,
+      "status": "DANG_LAM",
+      "recipient": "Nguyễn An Nhiên",
+      "phone": "0901234567",
+      "address": "24 Nguyễn Thị Minh Khai, Phường Sài Gòn, TP. HCM",
+      "note": "",
+      "fee": 25000,
+      "total": 350000,
+      "created": "2026-11-30T05:14:16.677Z",
+      "items": [
+        {
+          "productId": 2,
+          "name": "Berry Garden Tart",
+          "price": 325000,
+          "qty": 1,
+          "image": "berry"
+        }
+      ],
+      "driverId": null,
+      "attempt": 0,
+      "history": [
+        {
+          "status": "CHO_XAC_NHAN",
+          "at": "2026-11-30T05:14:16.677Z",
+          "note": "Đã nhận yêu cầu đặt bánh."
+        },
+        {
+          "status": "DANG_LAM",
+          "at": "2026-11-30T05:14:16.677Z",
+          "note": "Dữ liệu minh họa cho bản thiết kế."
+        }
+      ],
+      "receipt": null
+    },
+    {
+      "id": 1028,
+      "code": "LVS1028",
+      "customerId": 1,
+      "status": "DANG_GIAO",
+      "recipient": "Nguyễn An Nhiên",
+      "phone": "0901234567",
+      "address": "24 Nguyễn Thị Minh Khai, Phường Sài Gòn, TP. HCM",
+      "note": "",
+      "fee": 25000,
+      "total": 340000,
+      "created": "2026-11-30T05:14:16.677Z",
+      "items": [
+        {
+          "productId": 5,
+          "name": "Chocolate Daydream",
+          "price": 315000,
+          "qty": 1,
+          "image": "chocolate"
+        }
+      ],
+      "driverId": 1,
+      "attempt": 1,
+      "history": [
+        {
+          "status": "CHO_XAC_NHAN",
+          "at": "2026-11-30T05:14:16.677Z",
+          "note": "Đã nhận yêu cầu đặt bánh."
+        },
+        {
+          "status": "DANG_GIAO",
+          "at": "2026-11-30T05:14:16.677Z",
+          "note": "Dữ liệu minh họa cho bản thiết kế."
+        }
+      ],
+      "receipt": null
+    },
+    {
+      "id": 1029,
+      "code": "LVS1029",
+      "customerId": 2,
+      "status": "GIAO_THAT_BAI",
+      "recipient": "Trần Minh Anh",
+      "phone": "0902345678",
+      "address": "16 Võ Văn Tần, Phường Xuân Hòa, TP. HCM",
+      "note": "",
+      "fee": 25000,
+      "total": 155000,
+      "created": "2026-11-30T05:14:16.677Z",
+      "items": [
+        {
+          "productId": 7,
+          "name": "Sweet Berry Cup",
+          "price": 65000,
+          "qty": 2,
+          "image": "dessert"
+        }
+      ],
+      "driverId": 1,
+      "attempt": 1,
+      "history": [
+        {
+          "status": "CHO_XAC_NHAN",
+          "at": "2026-11-30T05:14:16.677Z",
+          "note": "Đã nhận yêu cầu đặt bánh."
+        },
+        {
+          "status": "GIAO_THAT_BAI",
+          "at": "2026-11-30T05:14:16.677Z",
+          "note": "Dữ liệu minh họa cho bản thiết kế."
+        }
+      ],
+      "receipt": null
+    },
+    {
+      "id": 1030,
+      "code": "LVS1030",
+      "customerId": 1,
+      "status": "HOAN_THANH",
+      "recipient": "Nguyễn An Nhiên",
+      "phone": "0901234567",
+      "address": "24 Nguyễn Thị Minh Khai, Phường Sài Gòn, TP. HCM",
+      "note": "",
+      "fee": 25000,
+      "total": 310000,
+      "created": "2026-11-29T05:14:16.677Z",
+      "items": [
+        {
+          "productId": 1,
+          "name": "Strawberry Cloud",
+          "price": 285000,
+          "qty": 1,
+          "image": "strawberry"
+        }
+      ],
+      "driverId": 1,
+      "attempt": 1,
+      "history": [
+        {
+          "status": "CHO_XAC_NHAN",
+          "at": "2026-11-29T05:14:16.677Z",
+          "note": "Đã nhận yêu cầu đặt bánh."
+        },
+        {
+          "status": "HOAN_THANH",
+          "at": "2026-11-29T05:14:16.677Z",
+          "note": "Dữ liệu minh họa cho bản thiết kế."
+        }
+      ],
+      "receipt": {
+        "amount": 310000,
+        "at": "2026-11-29T05:14:16.677Z",
+        "handed": 300000,
+        "reconciliation": null,
+        "note": "Chờ đối chiếu tiền bàn giao với người giao hàng."
+      }
+    },
+    {
+      "id": 1031,
+      "code": "LVS1031",
+      "customerId": 2,
+      "status": "HOAN_THANH",
+      "recipient": "Trần Minh Anh",
+      "phone": "0902345678",
+      "address": "16 Võ Văn Tần, Phường Xuân Hòa, TP. HCM",
+      "note": "",
+      "fee": 25000,
+      "total": 420000,
+      "created": "2026-11-28T05:14:16.677Z",
+      "items": [
+        {
+          "productId": 3,
+          "name": "Chocolate Celebration",
+          "price": 395000,
+          "qty": 1,
+          "image": "celebration"
+        }
+      ],
+      "driverId": 1,
+      "attempt": 1,
+      "history": [
+        {
+          "status": "CHO_XAC_NHAN",
+          "at": "2026-11-28T05:14:16.677Z",
+          "note": "Đã nhận yêu cầu đặt bánh."
+        },
+        {
+          "status": "HOAN_THANH",
+          "at": "2026-11-28T05:14:16.677Z",
+          "note": "Dữ liệu minh họa cho bản thiết kế."
+        }
+      ],
+      "receipt": {
+        "amount": 420000,
+        "at": "2026-11-28T05:14:16.677Z",
+        "handed": null,
+        "reconciliation": null,
+        "note": ""
+      }
+    }
+  ]
+}

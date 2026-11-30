@@ -3,6 +3,8 @@
 ## Quy tắc người dùng yêu cầu
 
 - Chỉ thực hiện đúng phạm vi người dùng yêu cầu. Không tự thêm chức năng, chỉnh phần không liên quan hoặc refactor toàn bộ khi chưa được yêu cầu.
+- Chỉ mở rộng ở mức tối thiểu cần thiết và trong phạm vi đã được người dùng cho phép; tránh làm lan man. Không coi các yêu cầu chung như “tiếp tục” hoặc “hoàn thành UC” là đồng ý với mọi đề xuất mở rộng trước đó. Phần ngoài sơ đồ hoặc ngoài phạm vi cần sự đồng ý rõ ràng trước khi làm; khi chưa được đồng ý, tiếp tục các phần đã được phép. Kiểm tra và cập nhật tài liệu chỉ giới hạn ở phần bị ảnh hưởng.
+- Trước mỗi UC, trình bày các UC liên quan, lớp/phương thức dùng chung và phần bị ảnh hưởng. Chuẩn bị điểm tích hợp cho các UC chưa triển khai để hạn chế sửa lại; không viết trước nghiệp vụ hoặc phương thức rỗng của các UC đó. Hỏi trước khi bổ sung thuộc tính/phương thức ngoài sơ đồ, kể cả phần hỗ trợ kỹ thuật.
 - Đặt tên file mới bằng tiếng Việt không dấu, rõ nghĩa và đúng thư mục của từng tầng.
 - Giữ thuộc tính và phương thức của mỗi lớp đúng sơ đồ lớp trong tài liệu, cùng một file lớp. Phần xử lý riêng đặt theo tác nhân và UC; Domain và DAL dùng chung, không sao chép theo UC.
 - Trước khi triển khai hoặc sửa một UC, đọc cả đặc tả UC, sơ đồ lớp và hình Sequence Diagram tương ứng. Đối chiếu đúng đối tượng tham gia, bên gọi, thứ tự thông điệp, điều kiện/nhánh xử lý và kết quả; không chỉ dựa vào tên phương thức hoặc kiểm tra chức năng đã chạy được. Ghi ánh xạ sequence → lớp/phương thức và kiểm tra đúng các luồng bị ảnh hưởng trước khi báo hoàn thành.
@@ -21,6 +23,7 @@
 - Trước khi sửa database hoặc triển khai Domain, DAL, BLL có liên quan, đọc [Docs/DatabaseSchema.md](Docs/DatabaseSchema.md). Đây là file mô tả chuẩn schema và các quyết định người dùng đã chốt; không cần đọc lại toàn bộ mã nguồn để xác định tên bảng, cột, quan hệ.
 - Schema gồm 17 bảng và 104 cột. Không tự thêm, đổi tên hoặc bỏ thuộc tính chỉ để thuận tiện cho một UC. Nếu phát hiện mâu thuẫn thiết kế chưa được giải quyết trong file chuẩn, hỏi người dùng trước khi triển khai phần phụ thuộc.
 - Web dành cho khách hàng, nhân viên và người giao hàng; Desktop dành cho Admin. Hai giao diện gọi chung BackEnd API. Các lớp Domain và DAL dùng chung, không sao chép theo UC.
+- Web có ba trang HTML riêng theo tác nhân: KhachHang/TrangKhachHang.html, NhanVien/TrangNhanVien.html, NguoiGiaoHang/TrangGiaoHang.html. Dùng chung form/API đăng nhập; phiên chỉ trong bộ nhớ của từng tài liệu/tab, không dùng phiên vai trò này để hiện đăng nhập ở trang vai trò khác. Đổi tác nhân bằng liên kết sang trang riêng.
 - Thương hiệu do người dùng cung cấp là LÒ VI SÓNG, màu hồng–trắng. Desktop phải dùng C# Windows Forms, không thay bằng Web hoặc WebView. Project hiện tại: FrontEnd/Desktop/LoViSong.Desktop.csproj.
 - Trước khi sửa giao diện, đọc Docs/GiaoDien/README.md, Docs/GiaoDien/UseCaseScreenMap.md và design-system/lo-vi-song/MASTER.md. Giao diện hiện dùng dữ liệu mẫu; không coi localStorage hoặc DesignData là cơ chế bảo mật hay thay thế Domain/BLL/DAL.
 - Khi sửa schema, cập nhật Docs/DatabaseSchema.md cùng script và kiểm tra liên quan. Script 01 tạo bảng còn thiếu, không tự nâng cấp cấu trúc bảng cũ. Không xóa hoặc reset dữ liệu để xử lý sai lệch mà chưa được người dùng cho phép.

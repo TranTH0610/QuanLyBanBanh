@@ -26,6 +26,49 @@ public sealed class TaiKhoan
         return khoLuuTruTaiKhoan.TimTheoTen(tenDangNhap);
     }
 
+    /// <summary>Đọc tài khoản theo mã đúng phương thức trong sơ đồ lớp.</summary>
+    public TaiKhoan? TimTheoMa(int maTaiKhoan)
+    {
+        if (maTaiKhoan <= 0)
+        {
+            throw new ArgumentException("Mã tài khoản không hợp lệ.");
+        }
+
+        return khoLuuTruTaiKhoan.TimTheoMa(maTaiKhoan);
+    }
+
+    /// <summary>Khóa hoặc mở tài khoản hiện tại, đồng bộ hồ sơ trong cùng giao dịch.</summary>
+    public void DoiTrangThai(string trangThaiMoi)
+    {
+        if (trangThaiMoi is not ("ACTIVE" or "LOCKED") || MaTaiKhoan <= 0)
+        {
+            throw new ArgumentException("Trạng thái khóa/mở không hợp lệ.");
+        }
+
+        if (!khoLuuTruTaiKhoan.DoiTrangThai(MaTaiKhoan, trangThaiMoi))
+        {
+            throw new InvalidOperationException("Không cập nhật được trạng thái tài khoản.");
+        }
+
+        TrangThai = trangThaiMoi;
+    }
+
+    /// <summary>Phương thức bổ sung được cho phép ở UC-11 để đồng bộ vai trò với loại nhân viên.</summary>
+    public void DoiVaiTro(string vaiTroMoi)
+    {
+        if (vaiTroMoi is not ("NHAN_VIEN" or "GIAO_HANG") || VaiTro is not ("NHAN_VIEN" or "GIAO_HANG"))
+        {
+            throw new ArgumentException("Chỉ được đổi giữa nhân viên cửa hàng và người giao hàng.");
+        }
+
+        if (!khoLuuTruTaiKhoan.DoiVaiTro(MaTaiKhoan, vaiTroMoi))
+        {
+            throw new InvalidOperationException("Không cập nhật được vai trò tài khoản.");
+        }
+
+        VaiTro = vaiTroMoi;
+    }
+
     /// <summary>Kiểm tra tên đăng nhập có trùng với tài khoản hiện có.</summary>
     public bool KiemTraTrungTen(string tenDangNhap)
     {

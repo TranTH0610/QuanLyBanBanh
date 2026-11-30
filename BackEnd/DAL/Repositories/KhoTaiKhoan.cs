@@ -7,6 +7,60 @@ namespace LoViSong.DAL.Repositories;
 /// <summary>Đọc tài khoản từ đúng bảng TAI_KHOAN của schema đã chốt.</summary>
 public sealed class KhoTaiKhoan : IKhoTaiKhoan
 {
+    /// <summary>Đọc theo mã bằng cùng transaction khi đang sửa hồ sơ/tài khoản.</summary>
+    public TaiKhoan? TimTheoMa(int maTaiKhoan)
+    {
+        string khoa = _giaoDich.DangThucHien ? " WITH (UPDLOCK,HOLDLOCK)" : "";
+        string sql = "SELECT tai_khoan_id,ten_dang_nhap,mat_khau_bam,vai_tro,trang_thai,created_at FROM dbo.TAI_KHOAN"
+            + khoa + " WHERE tai_khoan_id=@ma;";
+        using SqlConnection? ketNoi = _giaoDich.DangThucHien ? null : _boTaoKetNoi.CreateConnection();
+        ketNoi?.Open();
+        using SqlCommand lenh = _giaoDich.DangThucHien ? _giaoDich.TaoLenhGhi(sql) : new SqlCommand(sql, ketNoi);
+        lenh.Parameters.Add("@ma", SqlDbType.Int).Value = maTaiKhoan;
+        using SqlDataReader dong = lenh.ExecuteReader();
+        if (!dong.Read())
+        {
+            return null;
+        }
+
+        return new TaiKhoan(this, _boKiemTraMatKhau)
+        {
+            MaTaiKhoan = dong.GetInt32(0),
+            TenDangNhap = dong.GetString(1),
+            MatKhauBam = dong.GetString(2),
+            VaiTro = dong.GetString(3),
+            TrangThai = dong.GetString(4),
+            ThoiDiemTao = DateTime.SpecifyKind(dong.GetDateTime(5), DateTimeKind.Utc)
+        };
+    }
+
+    /// <summary>Đổi khả năng truy cập và đồng bộ trạng thái làm việc của hồ sơ nhân viên.</summary>
+    public bool DoiTrangThai(int maTaiKhoan, string trangThaiMoi)
+    {
+        using SqlCommand lenh = _giaoDich.TaoLenhGhi("""
+            UPDATE dbo.TAI_KHOAN SET trang_thai=@trang_thai WHERE tai_khoan_id=@ma;
+            DECLARE @da_sua INT=@@ROWCOUNT;
+            UPDATE dbo.NHAN_VIEN SET trang_thai=CASE WHEN @trang_thai=N'ACTIVE' THEN N'ACTIVE' ELSE N'INACTIVE' END
+            WHERE tai_khoan_id=@ma AND loai_nhan_vien IN (N'CUA_HANG',N'GIAO_HANG');
+            SELECT @da_sua;
+            """);
+        lenh.Parameters.Add("@ma", SqlDbType.Int).Value = maTaiKhoan;
+        lenh.Parameters.Add("@trang_thai", SqlDbType.NVarChar, 20).Value = trangThaiMoi;
+        return (int)lenh.ExecuteScalar()! == 1;
+    }
+
+    /// <summary>Chỉ chuyển giữa hai vai trò làm việc, không cấp Admin qua UC-11.</summary>
+    public bool DoiVaiTro(int maTaiKhoan, string vaiTroMoi)
+    {
+        using SqlCommand lenh = _giaoDich.TaoLenhGhi("""
+            UPDATE dbo.TAI_KHOAN SET vai_tro=@vai_tro
+            WHERE tai_khoan_id=@ma AND vai_tro IN (N'NHAN_VIEN',N'GIAO_HANG');
+            """);
+        lenh.Parameters.Add("@ma", SqlDbType.Int).Value = maTaiKhoan;
+        lenh.Parameters.Add("@vai_tro", SqlDbType.NVarChar, 20).Value = vaiTroMoi;
+        return lenh.ExecuteNonQuery() == 1;
+    }
+
     private readonly SqlConnectionFactory _boTaoKetNoi;
     private readonly IKiemTraMatKhau _boKiemTraMatKhau;
     private readonly GiaoDichDuLieu _giaoDich;

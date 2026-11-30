@@ -26,9 +26,13 @@ const paths={
  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M9 21h6"/>'
 };
 export const icon=name=>`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${paths[name]||paths.box}</svg>`;
-export const webURL=new URL('../',import.meta.url).href;
+export const webURL=new URL('../KhachHang/TrangKhachHang.html',import.meta.url).href;
 export const desktopURL=new URL('../../Desktop/',import.meta.url).href;
-export function brand(){return `<a class="brand" href="${webURL}#home" aria-label="LÒ VI SÓNG, trang chủ"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 12h34v25H7V12Zm4 25v4m26-4v4M12 17h19v15H12V17Zm24 2v2m0 7v2M15 7c-2-2 2-3 0-5m8 5c-2-2 2-3 0-5m8 5c-2-2 2-3 0-5"/></svg><div><div class="brand-name">LÒ VI SÓNG<span style="font-size:15px;letter-spacing:0">.</span></div><div class="brand-sub">BAKERY & SWEET MOMENTS</div></div></a>`}
+/** Logo dẫn về màn hình chính của đúng tác nhân, giữ phiên trong trang hiện tại. */
+export function brand(){
+ const vaiTro = document.body.dataset.tacNhan;
+ const trangChu = vaiTro === 'NHAN_VIEN' ? '#staff/orders' : vaiTro === 'GIAO_HANG' ? '#driver' : '#home';
+ return `<a class="brand" href="${trangChu}" aria-label="LÒ VI SÓNG, trang chủ"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 12h34v25H7V12Zm4 25v4m26-4v4M12 17h19v15H12V17Zm24 2v2m0 7v2M15 7c-2-2 2-3 0-5m8 5c-2-2 2-3 0-5m8 5c-2-2 2-3 0-5"/></svg><div><div class="brand-name">LÒ VI SÓNG<span style="font-size:15px;letter-spacing:0">.</span></div><div class="brand-sub">BAKERY & SWEET MOMENTS</div></div></a>`}
 export const badge=status=>`<span class="pill ${statuses[status]?.[1]||'gray'}">${esc(statuses[status]?.[0]||status)}</span>`;
 export function field(label,name,value='',options={}){return `<div class="form-field ${options.full?'full':''}"><label for="${name}">${label}${options.required?' <span aria-hidden="true">*</span>':''}</label>${options.textarea?`<textarea id="${name}" name="${name}" maxlength="${options.max||255}">${esc(value)}</textarea>`:`<input id="${name}" name="${name}" type="${options.type||'text'}" value="${esc(value)}" ${options.required?'required':''} ${options.min!==undefined?'min="'+options.min+'"':''} ${options.step?'step="'+options.step+'"':''} ${options.max?'maxlength="'+options.max+'"':''} ${options.pattern?'pattern="'+options.pattern+'"':''} ${options.autocomplete?'autocomplete="'+options.autocomplete+'"':''} ${options.placeholder?'placeholder="'+esc(options.placeholder)+'"':''}>`}${options.hint?`<small>${options.hint}</small>`:''}</div>`}
 export const empty=(title,text,href='#menu',label='Khám phá menu')=>`<section class="empty" aria-label="${esc(title)}"><span class="empty-illustration" aria-hidden="true">${icon('bag')}</span><h2>${esc(title)}</h2><p class="muted">${esc(text)}</p><a class="btn" href="${href}">${esc(label)}${icon('arrow')}</a></section>`;

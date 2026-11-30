@@ -10,6 +10,15 @@ public sealed class GiaoDichDuLieu : IGiaoDichDuLieu
     private SqlConnection? _ketNoi;
     private SqlTransaction? _giaoDich;
 
+    /// <summary>Cho kho đọc biết cần dùng kết nối giao dịch hiện tại để không tự chặn bởi khóa của mình.</summary>
+    public bool DangThucHien
+    {
+        get
+        {
+            return _giaoDich is not null;
+        }
+    }
+
     /// <summary>Nhận bộ tạo kết nối; chỉ mở kết nối khi nghiệp vụ bắt đầu ghi.</summary>
     public GiaoDichDuLieu(SqlConnectionFactory boTaoKetNoi)
     {
