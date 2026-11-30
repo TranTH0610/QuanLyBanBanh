@@ -25,6 +25,96 @@ public sealed class DonHang
         khoDonHang = khoLuuTru;
     }
 
+    /// <summary>UC-13.1: đọc đơn theo trạng thái; rỗng là mọi trạng thái hợp lệ.</summary>
+    public List<DonHang> LayTheoTrangThai(string trangThai)
+    {
+        return LocTheoThoiGian(DateTime.MinValue, DateTime.MaxValue, trangThai);
+    }
+
+    /// <summary>UC-13.2: xác nhận không giữ tồn lần hai; từ chối cần lý do và dùng TU_CHOI đã chốt.</summary>
+    public void XacNhanHoacTuChoi(bool dongY, string lyDo)
+    {
+        if (!dongY && (string.IsNullOrWhiteSpace(lyDo) || lyDo.Length > 255))
+        {
+            throw new ArgumentException("Cần nhập lý do từ chối, tối đa 255 ký tự.");
+        }
+
+        ChuyenTrangThaiHienTai("CHO_XAC_NHAN", dongY ? "DA_XAC_NHAN" : "TU_CHOI");
+    }
+
+    /// <summary>UC-13.3: bắt đầu lấy bánh có sẵn và đóng gói.</summary>
+    public void BatDauChuanBi()
+    {
+        ChuyenTrangThaiHienTai("DA_XAC_NHAN", "DANG_LAM");
+    }
+
+    /// <summary>UC-13.4/13.5: chỉ chuyển sau khi đã tạo phân công hợp lệ.</summary>
+    public void ChuyenDangGiao()
+    {
+        if (TrangThaiDon is not ("DANG_LAM" or "GIAO_THAT_BAI"))
+        {
+            throw new InvalidOperationException("Đơn chưa sẵn sàng bàn giao.");
+        }
+
+        ChuyenTrangThaiHienTai(TrangThaiDon, "DANG_GIAO");
+    }
+
+    /// <summary>UC-13.5: kiểm tra phương án; chỉ trả bánh mới kết thúc đơn, không ghi đè ghi chú khách.</summary>
+    public void XuLyGiaoThatBai(string phuongAn, string ghiChu)
+    {
+        if (TrangThaiDon != "GIAO_THAT_BAI" || khoDonHang.DaCoThuCOD(MaDonHang))
+        {
+            throw new InvalidOperationException("Chỉ xử lý đơn giao thất bại chưa thu COD.");
+        }
+        if (phuongAn is not ("GIAO_LAI" or "TRA_BANH" or "CHO_XU_LY")
+            || string.IsNullOrWhiteSpace(ghiChu) || ghiChu.Length > 255)
+        {
+            throw new ArgumentException("Phương án hoặc lý do xử lý chưa hợp lệ, tối đa 255 ký tự.");
+        }
+
+        if (phuongAn == "TRA_BANH")
+        {
+            ChuyenTrangThaiHienTai("GIAO_THAT_BAI", "DA_HUY");
+        }
+    }
+
+    /// <summary>Dùng chung kiểm tra trạng thái hiện tại và điều kiện ghi tại database.</summary>
+    private void ChuyenTrangThaiHienTai(string trangThaiTu, string trangThaiDen)
+    {
+        if (TrangThaiDon != trangThaiTu || !khoDonHang.ChuyenTrangThai(MaDonHang, trangThaiTu, trangThaiDen))
+        {
+            throw new InvalidOperationException("Trạng thái đơn vừa thay đổi hoặc không đủ điều kiện. Vui lòng tải lại.");
+        }
+
+        TrangThaiDon = trangThaiDen;
+    }
+
+    /// <summary>UC-12: lọc đơn theo ngày tạo và trạng thái; không thay dữ liệu đơn.</summary>
+    public List<DonHang> LocTheoThoiGian(DateTime tuNgay, DateTime denNgay, string trangThai)
+    {
+        if (tuNgay > denNgay || trangThai is not ("" or "CHO_XAC_NHAN" or "DA_XAC_NHAN"
+            or "DANG_LAM" or "DANG_GIAO" or "GIAO_THAT_BAI" or "HOAN_THANH" or "DA_HUY" or "TU_CHOI"))
+        {
+            throw new ArgumentException("Khoảng thời gian hoặc trạng thái đơn không hợp lệ.");
+        }
+
+        return khoDonHang.LocTheoThoiGian(tuNgay, denNgay, trangThai);
+    }
+
+    /// <summary>UC-12.1: nhóm số đơn theo trạng thái trong khoảng ngày tạo.</summary>
+    public Dictionary<string, int> DemTheoTrangThai(DateTime tuNgay, DateTime denNgay)
+    {
+        List<DonHang> cacDon = LocTheoThoiGian(tuNgay, denNgay, "");
+        Dictionary<string, int> ketQua = new();
+        foreach (DonHang don in cacDon)
+        {
+            ketQua.TryGetValue(don.TrangThaiDon, out int soDon);
+            ketQua[don.TrangThaiDon] = checked(soDon + 1);
+        }
+
+        return ketQua;
+    }
+
     /// <summary>Đọc đơn theo ID cho các UC đã kiểm tra quyền tại BLL.</summary>
     public DonHang? TimTheoMaId(int maDonHang)
     {

@@ -5,7 +5,7 @@ using Microsoft.Data.SqlClient;
 
 namespace LoViSong.DAL.Repositories;
 
-/// <summary>Đọc tồn dùng chung; chỉ UC-06 ghi giữ lượng trong transaction, không giảm tồn vật lý.</summary>
+/// <summary>Kho tồn dùng chung; đọc/ghi trong giao dịch hiện tại khi xử lý đơn hoặc quản lý tồn.</summary>
 public sealed class KhoTonBanh : IKhoTonBanh
 {
     private readonly SqlConnectionFactory boTaoKetNoi;
@@ -27,14 +27,14 @@ public sealed class KhoTonBanh : IKhoTonBanh
             return ketQua;
         }
 
-        const string cauLenh = """
+        string khoa = giaoDich?.DangThucHien == true ? " WITH (UPDLOCK,HOLDLOCK) " : " ";
+        string cauLenh = """
             SELECT banh_id, so_luong_hien_co, so_luong_dang_giu, updated_at
             FROM dbo.TON_BANH
-            WHERE banh_id IN (SELECT ma_banh FROM OPENJSON(@cac_ma) WITH (ma_banh INT '$'));
-            """;
-        using SqlConnection ketNoi = boTaoKetNoi.CreateConnection();
-        ketNoi.Open();
-        using SqlCommand lenh = new(cauLenh, ketNoi);
+            """ + khoa + "WHERE banh_id IN (SELECT ma_banh FROM OPENJSON(@cac_ma) WITH (ma_banh INT '$'));";
+        using SqlConnection? ketNoi = giaoDich?.DangThucHien == true ? null : boTaoKetNoi.CreateConnection();
+        ketNoi?.Open();
+        using SqlCommand lenh = giaoDich?.DangThucHien == true ? giaoDich.TaoLenhGhi(cauLenh) : new(cauLenh, ketNoi);
         lenh.Parameters.Add("@cac_ma", SqlDbType.NVarChar, -1).Value = JsonSerializer.Serialize(cacMaBanh);
         using SqlDataReader dong = lenh.ExecuteReader();
         while (dong.Read())
@@ -50,6 +50,36 @@ public sealed class KhoTonBanh : IKhoTonBanh
         }
 
         return ketQua;
+    }
+
+    /// <summary>UC-15.1: tạo tồn và lượng giữ bằng 0 cùng giao dịch tạo bánh.</summary>
+    public void KhoiTaoTon(int maBanh, int soLuongBanDau)
+    {
+        using var lenh = giaoDich?.TaoLenhGhi("""
+            INSERT dbo.TON_BANH(banh_id,so_luong_hien_co,so_luong_dang_giu,updated_at)
+            VALUES(@ma,@luong,0,SYSUTCDATETIME());
+            """) ?? throw new InvalidOperationException("Khởi tạo tồn cần giao dịch tạo bánh.");
+        lenh.Parameters.Add("@ma", SqlDbType.Int).Value = maBanh;
+        lenh.Parameters.Add("@luong", SqlDbType.Int).Value = soLuongBanDau;
+        lenh.ExecuteNonQuery();
+    }
+
+    /// <summary>UC-13/15: phép ghi có điều kiện không làm thiếu lượng đang giữ của đơn.</summary>
+    public bool DieuChinhTon(int maBanh, int soLuongThayDoi)
+    {
+        if (giaoDich is null)
+        {
+            throw new InvalidOperationException("Điều chỉnh tồn cần giao dịch xử lý đơn.");
+        }
+
+        using var lenh = giaoDich.TaoLenhGhi("""
+            UPDATE dbo.TON_BANH SET so_luong_hien_co=so_luong_hien_co+@luong,updated_at=SYSUTCDATETIME()
+            WHERE banh_id=@banh AND @luong<>0 AND CONVERT(BIGINT,so_luong_hien_co)+@luong
+                BETWEEN so_luong_dang_giu AND 2147483647;
+            """);
+        lenh.Parameters.Add("@banh", SqlDbType.Int).Value = maBanh;
+        lenh.Parameters.Add("@luong", SqlDbType.Int).Value = soLuongThayDoi;
+        return lenh.ExecuteNonQuery() == 1;
     }
 
     /// <summary>Giữ tồn bằng điều kiện tại lúc ghi, không giảm tồn vật lý; cấm ghi ngoài transaction.</summary>

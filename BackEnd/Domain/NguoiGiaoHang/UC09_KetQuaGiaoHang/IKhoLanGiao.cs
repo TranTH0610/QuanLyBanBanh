@@ -3,6 +3,12 @@ namespace LoViSong.Domain;
 /// <summary>Kho phân công và kết quả lần giao dùng chung với UC-13.</summary>
 public interface IKhoLanGiao
 {
+    /// <summary>Đọc các lần giao theo đơn, dùng cùng transaction khi đang xử lý.</summary>
+    List<LanGiao> LayTheoDon(int maDonHang);
+
+    /// <summary>Thêm lần giao có điều kiện và trả định danh mới.</summary>
+    int TaoLanGiao(LanGiao lanGiao);
+
     /// <summary>Xác định nhân viên giao hàng còn hoạt động từ tài khoản đã xác thực.</summary>
     int TimNguoiGiaoTheoTaiKhoan(int maTaiKhoan);
 

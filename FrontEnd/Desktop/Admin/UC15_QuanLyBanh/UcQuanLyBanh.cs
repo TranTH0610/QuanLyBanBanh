@@ -1,39 +1,148 @@
-using System.Globalization;
+using LoViSong.Contracts.Responses.DungChung.UC01_DangNhap;
+using LoViSong.Contracts.Responses.DungChung.UC15_QuanLyBanh;
+using LoViSong.Desktop.ApiClients.Admin.UC15_QuanLyBanh;
 using LoViSong.Desktop.DungChung;
 
 namespace LoViSong.Desktop.Admin.UC15_QuanLyBanh;
 
-internal sealed class UcQuanLyBanh : DesignPage
+/// <summary>Danh sách API dùng chung cho quản lý thông tin bánh và tồn trên Windows Forms.</summary>
+internal class UcQuanLyBanh : DesignPage
 {
-    private readonly DataGridView grid=Theme.Grid("Tên bánh","Danh mục","Đơn giá","Khả dụng","Trạng thái");
-    private readonly TextBox search=Theme.Search("Tìm bánh theo tên...");
-    public UcQuanLyBanh() : base("Những chiếc bánh của Lò", "Thêm, cập nhật hoặc tạm ngừng kinh doanh bánh.")
+    private readonly KhachQuanLyBanh khachApi;
+    private readonly CancellationTokenSource huy = new();
+    private readonly DataGridView bang;
+    private readonly TextBox tuKhoa = Theme.Search("Tìm bánh theo tên...");
+    private readonly Button tim = Theme.Button("Tìm bánh", true);
+    private readonly Button them = Theme.Button("+ Thêm bánh mới");
+    private readonly Label thongBao = Theme.Label("", 9, Theme.Muted);
+    private readonly bool xemTon;
+    private bool dangXuLy;
+    private bool daGiaiPhong;
+
+    /// <summary>Nhận phiên thật; hai trang dùng chung tải/lỗi/mở form để tránh lặp xử lý.</summary>
+    public UcQuanLyBanh(PhanHoiDangNhap? phien = null, bool trangTon = false)
+        : base(trangTon ? "Tồn bánh thành phẩm" : "Những chiếc bánh của Lò",
+            trangTon ? "Khả dụng = hiện có − đang giữ. Điều chỉnh cần lý do và được ghi nhật ký."
+                : "Thêm, cập nhật thông tin hoặc tạm ngừng kinh doanh bánh.")
     {
-        Theme.ActionColumn(grid,"Cập nhật");Theme.ActionColumn(grid,"Ngừng / Mở");Theme.PaintStatus(grid,4);
-        var find=Theme.Button("Tìm bánh",true);find.Click+=(_,_)=>RefreshRows();search.TextChanged+=(_,_)=>RefreshRows();
-        var add=Theme.Button("+ Thêm bánh mới");add.Width=170;add.Click+=(_,_)=>Edit(null);
-        grid.CellClick+=(_,e)=>{if(e.RowIndex<0||grid.Rows[e.RowIndex].Tag is not CakeSample cake)return;if(e.ColumnIndex==5)Edit(cake);if(e.ColumnIndex==6&&MessageBox.Show(this,$"{(cake.Active?"Tạm ngừng":"Mở")} bán {cake.Name}?\nTên và giá trong đơn cũ được giữ nguyên.","Xác nhận",MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes){cake.Active=!cake.Active;DesignData.Log((cake.Active?"Mở bán ":"Ngừng bán ")+cake.Name);RefreshRows();}};
-        Body.Controls.Add(Theme.ListPanel(grid,Theme.Toolbar(search,find,add)));RefreshRows();
-    }
-    private void RefreshRows()
-    {
-        grid.Rows.Clear();foreach(var p in DesignData.Cakes.Where(p=>p.Name.Contains(search.Text.Trim(),StringComparison.OrdinalIgnoreCase))){int row=grid.Rows.Add(p.Name,p.Category,DesignData.Money(p.Price),p.Available,!p.Active?"Tạm ngừng":p.Available==0?"Hết hàng":"Đang bán");grid.Rows[row].Tag=p;}
-    }
-    private void Edit(CakeSample? cake)
-    {
-        var fields=new List<EditField> { new("name","Tên bánh",cake?.Name??"",true),new("category","Danh mục",cake?.Category??"Bánh kem",true,DesignData.Categories),new("price","Giá (đồng, không phân cách hàng nghìn)",cake?.Price.ToString("0.##",CultureInfo.InvariantCulture)??"45000",true),new("description","Mô tả",cake?.Description??"",false,null,true),new("active","Trạng thái bán",cake?.Active==false?"Tạm ngừng":"Đang bán",true,["Đang bán","Tạm ngừng"]) };
-        if(cake is null)fields.Insert(3,new("stock","Số lượng ban đầu","0",true));
-        fields.Add(new("image","Ảnh minh họa (thư viện mẫu)",cake?.ImageName??"strawberry",true,["strawberry","berry","celebration","cupcake","chocolate","croissant","dessert","bakery"]));
-        using var dialog=new EditorDialog(cake is null?"Thêm bánh mới":"Cập nhật thông tin bánh","Giữ nguyên tên và đơn giá trong các đơn đã đặt.",fields,values=>
+        khachApi = new(phien);
+        xemTon = trangTon;
+        bang = xemTon ? Theme.Grid("Tên bánh", "Hiện có", "Đang giữ", "Khả dụng", "Tình trạng")
+            : Theme.Grid("Tên bánh", "Đơn giá", "Khả dụng", "Trạng thái");
+        bang.Name = "DanhSachBanh";
+        bang.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+        bang.Columns[0].MinimumWidth = 250;
+        bang.Columns[0].FillWeight = 150;
+        Theme.ActionColumn(bang, xemTon ? "Điều chỉnh" : "Cập nhật");
+        tuKhoa.Name = "TuKhoaBanh";
+        tuKhoa.MaxLength = 150;
+        tuKhoa.Width = 330;
+        tim.Name = "TimBanh";
+        them.Name = "ThemBanh";
+        them.Width = 180;
+        thongBao.Name = "ThongBaoDanhSachBanh";
+        thongBao.Dock = DockStyle.Fill;
+        var thanhCongCu = xemTon ? Theme.Toolbar(tuKhoa, tim) : Theme.Toolbar(tuKhoa, tim, them);
+        Body.Controls.Add(Theme.Vertical((thanhCongCu, 82), (thongBao, 52), (Theme.ListPanel(bang), -1)));
+        Load += async (_, _) => await TaiAsync();
+        tim.Click += async (_, _) => await TaiAsync();
+        them.Click += async (_, _) => await MoFormAsync(null);
+        tuKhoa.KeyDown += async (_, suKien) =>
         {
-            if(values["name"].Length>150)return "Tên bánh tối đa 150 ký tự.";
-            if(DesignData.Cakes.Any(p=>p.Id!=cake?.Id&&p.Name.Equals(values["name"],StringComparison.OrdinalIgnoreCase)))return "Tên bánh đã tồn tại.";
-            if(!decimal.TryParse(values["price"].Replace(',','.'),NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out var price)||price<=0||price>999999999999.99m)return "Đơn giá phải > 0 và nằm trong giới hạn DECIMAL(14,2).";
-            int stock=0;if(cake is null&&(!int.TryParse(values["stock"],out stock)||stock<0))return "Tồn ban đầu phải là số nguyên không âm.";
-            var p=cake??new CakeSample { Id=DesignData.Cakes.Max(x=>x.Id)+1,Stock=stock };
-            p.Name=values["name"];p.Category=values["category"];p.Price=decimal.Round(price,2);p.Description=values["description"];p.Active=values["active"]=="Đang bán";p.ImageName=values["image"];
-            if(cake is null)DesignData.Cakes.Add(p);DesignData.Log((cake is null?"Thêm bánh ":"Cập nhật bánh ")+p.Name);return null;
-        });
-        if(dialog.ShowDialog(this)==DialogResult.OK)RefreshRows();
+            if (suKien.KeyCode == Keys.Enter)
+            {
+                suKien.SuppressKeyPress = true;
+                await TaiAsync();
+            }
+        };
+        bang.CellClick += async (_, suKien) =>
+        {
+            if (suKien.RowIndex < 0 || suKien.ColumnIndex != bang.Columns.Count - 1
+                || bang.Rows[suKien.RowIndex].Tag is not PhanHoiQuanLyBanh banh) return;
+            await MoFormAsync(banh.MaBanh);
+        };
+    }
+
+    /// <summary>Tải danh sách thật; bỏ bảng cũ khi lỗi để tránh dùng số tồn chưa kiểm chứng.</summary>
+    internal async Task TaiAsync()
+    {
+        if (dangXuLy || IsDisposed) return;
+        dangXuLy = true;
+        tim.Enabled = false;
+        them.Enabled = false;
+        bang.Rows.Clear();
+        thongBao.Text = "Đang tải dữ liệu bánh…";
+        try
+        {
+            var ketQua = await khachApi.TraCuuAsync(tuKhoa.Text.Trim(), null, huy.Token);
+            if (huy.IsCancellationRequested) return;
+            foreach (var banh in ketQua.CacBanh)
+            {
+                string trangThai = banh.TrangThaiBan switch
+                {
+                    "TAM_NGUNG" => "Tạm ngừng", "HET_HANG" => "Hết hàng", _ => "Đang bán"
+                };
+                int viTri = xemTon ? bang.Rows.Add(banh.TenBanh, banh.SoLuongHienCo, banh.SoLuongDangGiu,
+                    banh.SoLuongKhaDung, string.IsNullOrEmpty(banh.CanhBao) ? "Còn bánh" : banh.CanhBao)
+                    : bang.Rows.Add(banh.TenBanh, banh.DonGiaHienHanh.ToString("N2") + " ₫", banh.SoLuongKhaDung, trangThai);
+                bang.Rows[viTri].Tag = banh;
+                bang.Rows[viTri].Cells[0].ToolTipText = $"#{banh.MaBanh} · {banh.TenBanh}";
+            }
+            bang.ClearSelection();
+            thongBao.Text = ketQua.CacBanh.Count == 0 ? "Không tìm thấy bánh phù hợp."
+                : $"{ketQua.CacBanh.Count} loại bánh · Dữ liệu từ BackEnd API";
+        }
+        catch (Exception loi) when (loi is HttpRequestException or UnauthorizedAccessException or OperationCanceledException or InvalidOperationException)
+        {
+            if (!huy.IsCancellationRequested) thongBao.Text = loi is OperationCanceledException
+                ? "Yêu cầu quá hạn. Bấm Tìm bánh để thử lại." : loi.Message + " Bấm Tìm bánh để thử lại.";
+        }
+        finally
+        {
+            dangXuLy = false;
+            if (!IsDisposed)
+            {
+                tim.Enabled = true;
+                them.Enabled = true;
+            }
+        }
+    }
+
+    /// <summary>Đọc lại bánh trước khi sửa; đóng form thì tải trạng thái thật, không tự gửi lại thao tác ghi.</summary>
+    private async Task MoFormAsync(int? maBanh)
+    {
+        if (dangXuLy) return;
+        dangXuLy = true;
+        try
+        {
+            var ketQua = await khachApi.TraCuuAsync("", maBanh, huy.Token);
+            if (huy.IsCancellationRequested) return;
+            var banh = maBanh.HasValue ? ketQua.CacBanh.Single() : null;
+            if (xemTon && banh?.SoLuongHienCo is null) throw new InvalidOperationException("Chưa có dữ liệu tồn, không thể điều chỉnh.");
+            using var form = new FrmBanh(khachApi, banh, ketQua.CacDanhMuc, xemTon);
+            form.ShowDialog(this);
+        }
+        catch (Exception loi) when (loi is HttpRequestException or UnauthorizedAccessException or OperationCanceledException or InvalidOperationException)
+        {
+            if (!huy.IsCancellationRequested) thongBao.Text = loi is OperationCanceledException ? "Yêu cầu quá hạn." : loi.Message;
+        }
+        finally
+        {
+            dangXuLy = false;
+        }
+        if (!huy.IsCancellationRequested) await TaiAsync();
+    }
+
+    /// <summary>Hủy yêu cầu và giải phóng client đúng một lần khi rời trang.</summary>
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing && !daGiaiPhong)
+        {
+            daGiaiPhong = true;
+            huy.Cancel();
+            khachApi.Dispose();
+            huy.Dispose();
+        }
+        base.Dispose(disposing);
     }
 }

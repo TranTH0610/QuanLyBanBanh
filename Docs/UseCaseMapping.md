@@ -17,11 +17,11 @@
 | UC-10.3 | Xử lý chênh lệch COD | Desktop/Admin/UC10_DoiSoatCOD |
 | UC-11 | Quản lý nhân viên | Desktop/Admin/UC11_QuanLyNhanVien |
 | UC-12 | Báo cáo thống kê | Desktop/Admin/UC12_BaoCaoThongKe |
-| UC-13 | Xử lý đơn hàng | Web/NhanVien/UC13_XuLyDonHang |
-| UC-14.1 | Tra cứu khách hàng | Web/NoiBoDungChung/UC14_1_TraCuuKhachHang; Desktop/Admin/UC14_QuanLyKhachHang |
+| UC-13 | Quản lý đơn hàng | Web/NhanVien/UC13_QuanLyDonHang |
+| UC-14.1 | Tra cứu khách hàng | Web/NhanVien/UC14_QuanLyKhachHang; Desktop/Admin/UC14_QuanLyKhachHang |
 | UC-14.2 | Khóa hoặc mở tài khoản khách | Desktop/Admin/UC14_QuanLyKhachHang |
 | UC-15.1–15.3 | Thêm, sửa bánh và điều chỉnh tồn | Desktop/Admin/UC15_QuanLyBanh |
-| UC-15.4 | Tra cứu tồn | Web/NhanVien/UC15_4_TraCuuTon |
+| UC-15.4 | Tra cứu tồn | Web/NhanVien/UC15_QuanLyBanh |
 
 Các đường dẫn Web và Desktop trong bảng nằm dưới `FrontEnd/`. Chức năng xuất hiện trên cả hai nền tảng có giao diện riêng nhưng gọi chung BackEnd API. Không mặc định cấp quyền của nhân viên cho Admin nếu UC không quy định.
 
@@ -238,3 +238,193 @@ dotnet BackEnd/KiemThu/UC11_QuanLyNhanVien/obj/ChayKiemThu/LoViSong.KiemThuNhanV
 ```
 
 Bộ kiểm tra mở API cổng riêng rồi tự đóng. Khi sử dụng bình thường, khởi động lại API và chạy Windows Forms → đăng nhập Admin → Quản lý nhân viên.
+
+## UC-12 đã triển khai
+
+Ngày 2026-11-30. Admin dùng Windows Forms → Báo cáo thống kê. Đã đối chiếu đặc tả UC-12.1–12.3, sơ đồ lớp và trực tiếp hình sequence 3.43–3.45. Người dùng chốt bánh bán chạy theo **ngày thu đủ COD**, cho phép phần kỹ thuật thật sự cần thiết.
+
+### Lớp dùng chung và file
+
+Không tạo bản sao Domain cho báo cáo. Thuộc tính/phương thức vẫn nằm cùng file lớp:
+
+- `BackEnd/Domain/KhachHang/UC06_DatBanh/DonHang.cs`: thêm đúng phương thức gốc `LocTheoThoiGian(DateTime, DateTime, string)` và `DemTheoTrangThai(DateTime, DateTime)`.
+- `BackEnd/Domain/KhachHang/UC06_DatBanh/ChiTietDon.cs`: thêm đúng `LayChiTietDaBan(DateTime, DateTime)` và `ThongKeBanChay(DateTime, DateTime, int)`.
+- `BackEnd/Domain/NguoiGiaoHang/UC09_KetQuaGiaoHang/PhieuThuCOD.cs`: thêm đúng `TongDoanhThuThucThu(DateTime, DateTime)`, dùng lại `LayTheoKhoangNgay`.
+- `Banh.TimTheoMa` dùng lại tại UC-04; vẫn tìm được bánh đã ngừng bán. Không sửa quyền xem bánh công khai của khách.
+- DAL dùng các kho hiện có `KhoDonHang`, `KhoChiTietDon`, `KhoPhieuThuCOD`; chỉ bổ sung truy vấn đọc vào hai interface kho đơn/chi tiết. Điều kiện thu hợp lệ và chọn phiếu đầu tiên của mỗi đơn dùng chung qua hằng SQL trong KhoPhieuThuCOD, không tạo view hoặc bảng mới.
+- BLL: `BackEnd/BLL/Admin/UC12_BaoCaoThongKe/DichVuBaoCao.cs`.
+- API: `BackEnd/API/Controllers/Admin/UC12_BaoCaoThongKe/DieuKhienBaoCao.cs`; DTO trong `BackEnd/Contracts/Requests/Admin/UC12_BaoCaoThongKe/` và `Responses/Admin/UC12_BaoCaoThongKe/`.
+- WinForms: `FrontEnd/Desktop/Admin/UC12_BaoCaoThongKe/UcBaoCao.cs`; client `FrontEnd/Desktop/ApiClients/Admin/UC12_BaoCaoThongKe/KhachBaoCao.cs`. Phiên Admin được truyền từ FrmQuanLy.
+
+### Sequence → phương thức
+
+| Hình | BLL gọi Domain theo thứ tự | Nhánh và cách tính |
+|---|---|---|
+| 3.43 / UC-12.1 | `DonHang.LocTheoThoiGian` → `DemTheoTrangThai` | Đơn lọc theo ngày tạo. Đủ tám trạng thái; không có đơn hiển thị 0; ngày sai trả 400 |
+| 3.44 / UC-12.2 | `DonHang.LocTheoThoiGian` → `PhieuThuCOD.LayTheoKhoangNgay` → `TongDoanhThuThucThu` khi có dữ liệu | Bước lấy đơn hoàn thành không giới hạn ngày tạo để giữ đơn tạo trước kỳ. Kỳ doanh thu lọc bằng thời điểm thu đủ COD; không có phiếu hợp lệ trả 0 theo đặc tả |
+| 3.45 / UC-12.3 | `ChiTietDon.LayChiTietDaBan` → `ThongKeBanChay` → `Banh.TimTheoMa` từng mã được xếp hạng | Ngày thu đủ COD như người dùng đã chốt. Nhóm lượng bán theo mã bánh, giảm dần; cùng lượng sắp theo mã. Bánh ngừng bán vẫn hiển thị; không có dữ liệu trả danh sách trống |
+
+Phép đếm/xếp hạng nằm trong Domain, dùng lại truy vấn lọc hiện có trong cùng lớp. `DemTheoTrangThai` gọi lại phép lọc; `ThongKeBanChay` gọi lại phép đọc chi tiết; `TongDoanhThuThucThu` cộng danh sách phiếu hợp lệ. BLL giữ đúng đối tượng và thứ tự thông điệp, không đưa logic tổng hợp vào giao diện.
+
+### Quy tắc dữ liệu và API
+
+- Chỉ tính đơn HOAN_THANH, lần giao THANH_CONG, tiền thu bằng tổng COD và đúng người được phân công. Lọc theo phiếu hợp lệ đầu tiên của mỗi đơn trước khi lọc khoảng ngày, tránh cộng trùng cả trong kỳ và ở kỳ sau. Không đọc/cộng DOI_SOAT_COD.
+- Doanh số bánh lấy `CHI_TIET_DON.thanh_tien` tại lúc đặt, không lấy giá bánh hiện tại và không gồm phí giao. Doanh thu COD gồm cả phí giao đã thu. Tổng lượng bánh gồm toàn bộ bánh, kể cả khi giới hạn bảng xếp hạng.
+- `GET /api/admin/bao-cao?TuNgay=...&DenNgay=...&SoKetQua=10`. Hai thời điểm bắt buộc; số kết quả dương, mặc định 10. Chỉ ADMIN còn hoạt động được truy cập. Windows Forms gửi trọn ngày địa phương dưới dạng UTC, giữ đủ độ chính xác DATETIME2(7).
+- Không ghi database, đổi schema, thêm dữ liệu mẫu, xuất báo cáo hoặc thay giao diện Tổng quan. Không triển khai trước UC-13/UC-15. UC-10 dùng lại truy vấn phiếu có loại trùng; các thao tác ghi UC-09/UC-10 không thay đổi.
+
+### Kiểm tra đúng phạm vi
+
+Đạt **16 yêu cầu HTTP UC-12**, gồm quyền, ngày sai/thiếu, số kết quả sai, đủ tám trạng thái, biên đầu/cuối ngày, ngày tạo khác ngày thu, đơn thiếu COD/đơn chưa hoàn thành bị loại, phiếu trùng ở kỳ sau, kỳ trống, bánh ngừng bán, giá snapshot và truy vấn COD dùng chung. So sánh dữ liệu SQL trước/sau xác nhận báo cáo chỉ đọc. Đạt **8 trường hợp Windows Forms**: tải thật, chiều cao nút/thông báo, bảng trạng thái, bảng bán chạy, chỉ đọc, ngày sai, kỳ trống/đổi kỳ và chưa đăng nhập. Đã xem ảnh bố cục màn hình. Chỉ biên dịch các kho kiểm tra UC-06/08/09 bị ảnh hưởng bởi interface; không chạy lại bộ kiểm tra các UC này.
+
+```powershell
+dotnet build BackEnd/KiemThu/UC12_BaoCaoThongKe/LoViSong.KiemThuBaoCao.csproj --output BackEnd/KiemThu/UC12_BaoCaoThongKe/obj/ChayKiemThu
+dotnet BackEnd/KiemThu/UC12_BaoCaoThongKe/obj/ChayKiemThu/LoViSong.KiemThuBaoCao.dll
+dotnet build FrontEnd/Desktop/LoViSong.Desktop.csproj --output FrontEnd/Desktop/obj/KiemTraUC12
+dotnet BackEnd/KiemThu/UC12_BaoCaoThongKe/obj/ChayKiemThu/LoViSong.KiemThuBaoCao.dll --desktop
+```
+
+Fixture dùng dữ liệu tạm và tự dọn, API kiểm tra mở cổng riêng rồi tự đóng. Khởi động lại API khi sử dụng bản bình thường, mở Desktop → đăng nhập Admin → Báo cáo thống kê.
+
+## UC-13 đã triển khai
+
+Nhân viên cửa hàng dùng `FrontEnd/Web/NhanVien/TrangNhanVien.html#staff/orders`. Đã đọc đặc tả UC-13.1–13.5, sơ đồ lớp và trực tiếp năm hình sequence 3.46–3.50. Người dùng duyệt phần kỹ thuật tối thiểu, kiểm kê bánh trả về theo từng loại và phương thức ghi hướng xử lý khi chưa đổi trạng thái.
+
+### File và lớp dùng chung
+
+- BLL: `BackEnd/BLL/NhanVien/UC13_QuanLyDonHang/DichVuQuanLyDon.cs`.
+- API: `BackEnd/API/Controllers/NhanVien/UC13_QuanLyDonHang/DieuKhienQuanLyDon.cs`. DTO trong Contracts/Requests và Responses/NhanVien/UC13_QuanLyDonHang.
+- Web: `FrontEnd/Web/NhanVien/UC13_QuanLyDonHang/GiaoDienQuanLyDon.js`, `XuLyQuanLyDon.js`; client tại `FrontEnd/Web/ApiClients/NhanVien/UC13_QuanLyDonHang/KhachQuanLyDon.js`.
+- `DonHang` ở Domain/KhachHang/UC06_DatBanh bổ sung đúng sơ đồ: LayTheoTrangThai, XacNhanHoacTuChoi, BatDauChuanBi, ChuyenDangGiao, XuLyGiaoThatBai. `ChiTietDon.LayTheoDon` dùng lại.
+- `LanGiao` ở Domain/NguoiGiaoHang/UC09_KetQuaGiaoHang bổ sung đúng TaoLanGiao/LayTheoDon; không sao chép lớp hoặc sửa kết quả lần giao cũ.
+- `NhanVien` ở Domain/Admin/UC11_QuanLyNhanVien bổ sung KiemTraDangHoatDong theo sơ đồ; dùng lại TimTheoMa/LayDanhSach và TaiKhoan để kiểm tra quyền thực tế của người giao.
+- `TonBanh` tại UC-04 dùng lại HoanSoLuong và bổ sung DieuChinhTon theo sơ đồ để loại phần hư. `NhatKyTon` (7 thuộc tính, GhiBienDong theo lớp 4.3.9) ở Domain/DungChung/UC13_QuanLyDonHang; dùng chung cho UC-15 sau này.
+- `LichSuDon` tại UC-08 giữ thuộc tính/phương thức cùng file, thêm GhiHuongXuLy đã được người dùng đồng ý. Trạng thái trước/sau đều GIAO_THAT_BAI khi chỉ ghi hướng xử lý.
+- DAL dùng chung KhoDonHang, KhoLanGiao, KhoTonBanh, KhoNhanVien, KhoLichSuDon; thêm KhoNhatKyTon. Khóa đơn và ghi có điều kiện trong cùng giao dịch; không thêm bảng/cột hoặc cơ chế phiên bản mới.
+
+### Sequence → lớp/phương thức
+
+BLL kiểm tra danh tính nhân viên từ tài khoản thật. Helper XuLyTrongGiaoDich khóa đơn rồi đọc lại DonHang.TimTheoMaId cho mọi thao tác ghi. Các lời gọi nghiệp vụ tiếp theo:
+
+| Hình / UC | Thứ tự trong BLL → Domain | Điều kiện/nhánh |
+|---|---|---|
+| 3.46 / 13.1 | DonHang.LayTheoTrangThai → ChiTietDon.LayTheoDon | Mặc định chờ xác nhận; tìm mã/tên người nhận/điện thoại, lọc trạng thái; trống là trạng thái bình thường theo quyết định đã chốt |
+| 3.47 / 13.2 | DonHang.TimTheoMaId → ChiTietDon.LayTheoDon → DonHang.XacNhanHoacTuChoi → [từ chối] TonBanh.HoanSoLuong → LichSuDon.GhiChuyenTrangThai | Chỉ CHO_XAC_NHAN; từ chối cần lý do và chuyển TU_CHOI đã chốt. Xác nhận không giữ/trừ tồn thêm. Hoàn giữ/lịch sử lỗi rollback toàn bộ |
+| 3.48 / 13.3 | DonHang.TimTheoMaId → BatDauChuanBi → LichSuDon.GhiChuyenTrangThai | Chỉ DA_XAC_NHAN → DANG_LAM; chuẩn bị bánh thành phẩm, không sản xuất |
+| 3.49 / 13.4 | DonHang.TimTheoMaId → NhanVien.TimTheoMa → KiemTraDangHoatDong → LanGiao.TaoLanGiao → DonHang.ChuyenDangGiao → LichSuDon.GhiChuyenTrangThai | Chỉ DANG_LAM, đã đóng gói/bàn giao thực tế. Kiểm tra thêm tài khoản người giao ACTIVE, đúng vai trò; lần đầu là 1. Lỗi không để lại phân công hoặc trạng thái dở dang |
+| 3.50 / 13.5 | DonHang.TimTheoMaId → LanGiao.LayTheoDon → DonHang.XuLyGiaoThatBai → [giao lại] LanGiao.TaoLanGiao → ChuyenDangGiao → LichSuDon.GhiChuyenTrangThai | Lần gần nhất thất bại, đơn GIAO_THAT_BAI, chưa có bất kỳ phiếu thu COD; giao lại dùng số lần tiếp theo và người giao hợp lệ |
+
+Hai nhánh mở rộng đã duyệt cho UC-13.5:
+
+- TRA_BANH: xác nhận đã nhận/kiểm tra đủ bánh; mỗi loại có một dòng kiểm kê, số hư từ 0 đến số đặt. DonHang.XuLyGiaoThatBai chuyển DA_HUY; sau đó hoàn lượng giữ, ghi HOAN_GIU, giảm hiện có phần hư qua DieuChinhTon và ghi DIEU_CHINH, cuối cùng ghi lịch sử. Tất cả cùng transaction. Bánh còn bán được chỉ giải phóng giữ, không cộng hiện có lần nữa. Ghi chú đầy đủ ở lịch sử đơn; nhật ký tồn kèm mã đơn/lý do theo giới hạn 255 ký tự.
+- CHO_XU_LY: giữ GIAO_THAT_BAI, không đổi tồn/lần giao, gọi LichSuDon.GhiHuongXuLy để lưu ghi chú và tài khoản xử lý. Không ghi đè ghi chú khách hoặc snapshot đơn.
+
+### API và giao diện
+
+Chỉ NHAN_VIEN cửa hàng còn hoạt động được gọi `/api/nhan-vien/don-hang`:
+
+- GET danh sách (`trangThai`, `tuKhoa`), GET `/{maDon}`, GET `/nguoi-giao`.
+- POST `/{maDon}/quyet-dinh`: DongY, LyDo.
+- POST `/{maDon}/chuan-bi`.
+- POST `/{maDon}/ban-giao`: MaNguoiGiaoHang, DaBanGiaoThucTe.
+- POST `/{maDon}/xu-ly-that-bai`: PhuongAn (GIAO_LAI/TRA_BANH/CHO_XU_LY), GhiChu và các xác nhận/kiểm kê tương ứng.
+
+Web dùng phiên riêng của trang nhân viên, không dùng localStorage/DesignData cho nghiệp vụ đơn. Mở form đọc lại trạng thái; nếu đã đổi thì tải lại danh sách. Khi lưu BackEnd tiếp tục khóa/kiểm tra. Chặn gửi lặp; lỗi 400 giữ form, xung đột hoặc mất kết nối yêu cầu tải lại, không tự gửi lại thao tác tồn/phân công. Dữ liệu snapshot/lý do được escape trước khi hiển thị. Số đang giữ trong chi tiết được ghi rõ là tổng của hệ thống, không giả định có bảng phân bổ tồn riêng từng đơn.
+
+### UC liên quan và kiểm tra
+
+UC-06 giữ bánh một lần; UC-08 có thể hủy đồng thời với nhân viên xác nhận nhưng chỉ một bên thành công. UC-09 nhận phân công thật, giao lại không ghi đè lần cũ; giao thành công sau đó chốt bán/thu COD như đã có. UC-11 khóa/đổi vai trò được kiểm tra lại trước phân công. UC-12 tự đọc kết quả và phiếu thu thật; trả bánh/từ chối không phát sinh doanh thu. UC-15 sau này dùng lại TonBanh/NhatKyTon, chưa triển khai trước giao diện/nghiệp vụ UC-15.
+
+Đạt **56 yêu cầu HTTP UC-13**, gồm quyền/đầu vào, xác nhận/chuẩn bị, người giao sai/ngừng hoạt động, bàn giao và giao lại, kết quả UC-09, ghi hướng xử lý, kiểm kê trả bánh, từ chối đồng thời, nhân viên xác nhận tranh chấp với khách hủy, giữ snapshot/lịch sử/tồn. Chèn lỗi sau INSERT lịch sử và sau nhật ký tồn thứ hai trên SQL thật để chứng minh rollback từ chối, phân công và trả bánh. Đạt **10 trường hợp Web**: tải/lọc, 375/768/1440px, snapshot an toàn, xác nhận/chống gửi lặp/chuẩn bị, xác nhận bàn giao, hướng xử lý, trả bánh từng loại, 400 giữ form/409 tải lại, trống/lỗi kết nối/thử lại và đăng xuất. Đã xem ảnh bố cục. Chỉ biên dịch kho kiểm tra UC-06/07/08/09 bị ảnh hưởng bởi interface; không chạy lại toàn bộ các UC cũ.
+
+```powershell
+dotnet build BackEnd/KiemThu/UC13_QuanLyDonHang/LoViSong.KiemThuQuanLyDon.csproj --output BackEnd/KiemThu/UC13_QuanLyDonHang/obj/ChayKiemThu
+dotnet BackEnd/KiemThu/UC13_QuanLyDonHang/obj/ChayKiemThu/LoViSong.KiemThuQuanLyDon.dll
+# Web cần Playwright/Edge; có thể cấu hình LOVISONG_PLAYWRIGHT/LOVISONG_BROWSER.
+dotnet BackEnd/KiemThu/UC13_QuanLyDonHang/obj/ChayKiemThu/LoViSong.KiemThuQuanLyDon.dll --web
+```
+
+Fixture tạm được tự dọn theo FK, không sửa dữ liệu/tài khoản mẫu. API kiểm tra chạy cổng riêng và tự đóng. Khi sử dụng bình thường, khởi động lại API rồi vào Web nhân viên → Xử lý đơn hàng.
+
+## UC-14 đã triển khai
+
+Đã đối chiếu đặc tả UC-14.1/14.2, lớp KhachHang/TaiKhoan/DonHang/NhatKyQuanTri và trực tiếp hình sequence 3.51/3.52. Phần kỹ thuật tối thiểu được người dùng duyệt: kho tìm kiếm, BLL/API/DTO, hai giao diện, kiểm tra trạng thái đã đọc, đồng bộ hồ sơ/tài khoản và nhật ký trong cùng giao dịch. Không thay schema 17 bảng/104 cột.
+
+### File và lớp dùng chung
+
+- Domain: `KhachHang.TimKiem(string)` đúng sơ đồ, nằm cùng thuộc tính/phương thức ở `BackEnd/Domain/KhachHang/UC02_DangKy/KhachHang.cs`. Dùng lại `DonHang.LayTheoKhach`, `TaiKhoan.TimTheoMa/DoiTrangThai`, `NhatKyQuanTri.GhiNhatKy`; không sao chép lớp theo UC.
+- DAL: `KhoKhachHang.TimKiem` tìm tên/điện thoại/mã, kể cả khách đang khóa; dùng kết nối và khóa giao dịch khi Admin cập nhật. `KhoTaiKhoan.DoiTrangThai` đồng bộ ACTIVE↔NORMAL, LOCKED↔BLOCKED cho khách; giữ đồng bộ nhân viên của UC-11.
+- BLL dùng chung: `BackEnd/BLL/DungChung/UC14_QuanLyKhachHang/DichVuTraCuuKhachHang.cs`. BLL Admin: `BackEnd/BLL/Admin/UC14_QuanLyKhachHang/DichVuKhoaMoKhachHang.cs`.
+- API: `BackEnd/API/Controllers/DungChung/UC14_QuanLyKhachHang/DieuKhienQuanLyKhachHang.cs`; GET `/api/quan-ly-khach-hang?tuKhoa=...`, GET `/{maKhachHang}`, PUT `/{maKhachHang}/trang-thai`. DTO phản hồi ở Contracts/Responses/DungChung/UC14_QuanLyKhachHang; yêu cầu ghi ở Contracts/Requests/Admin/UC14_QuanLyKhachHang.
+- Web: `FrontEnd/Web/NhanVien/UC14_QuanLyKhachHang` và ApiClients/NhanVien tương ứng. Nhân viên vào `TrangNhanVien.html#staff/customers`, chỉ tìm/xem hồ sơ và lịch sử đơn; không có khóa/mở hoặc sửa liên hệ.
+- Windows Forms: `FrontEnd/Desktop/Admin/UC14_QuanLyKhachHang/UcKhachHang.cs`, `FrmHoSoKhachHang.cs`, `FrmKhoaMoKhachHang.cs`; client ở ApiClients/Admin/UC14_QuanLyKhachHang. Admin vào Quản lý khách hàng → Xem hồ sơ hoặc Khóa/Mở. Lý do khóa bắt buộc; nút Xác nhận thực hiện thao tác, Hủy không ghi dữ liệu.
+
+### Sequence → lớp/phương thức
+
+| Hình / UC | Bên gọi và thứ tự nghiệp vụ | Điều kiện/kết quả |
+|---|---|---|
+| 3.51 / 14.1 | Giao diện → API → DichVuTraCuuKhachHang → KhachHang.TimKiem → DonHang.LayTheoKhach | Kiểm tra quyền thực tế của nhân viên/Admin trước đọc dữ liệu; từ khóa được trim. Mở hồ sơ chọn đúng mã khách. Không tìm thấy trả bảng trống theo đặc tả và quyết định đã chốt, không coi là lỗi. |
+| 3.52 / 14.2 | Windows Forms xác nhận → API → DichVuKhoaMoKhachHang → KhachHang.TimKiem → TaiKhoan.TimTheoMa → TaiKhoan.DoiTrangThai → NhatKyQuanTri.GhiNhatKy | Chỉ Admin đang hoạt động, khách/tài khoản đúng vai trò; khóa cần lý do. Khóa đọc trong transaction và so cả hai trạng thái đã hiển thị; sai hoặc đã có trạng thái đích trả 409, không ghi đè. Ghi trạng thái/nhật ký cùng transaction; bất kỳ lỗi lưu nào rollback. |
+
+Tra cứu đọc thêm `TaiKhoan.TimTheoMa` để hiển thị trạng thái truy cập thật và kiểm tra vai trò khách. Đây là phần kỹ thuật đã duyệt, không thêm phương thức Domain. Quyền lấy từ token và database; không nhận danh tính người thao tác từ form. Nhật ký lưu trạng thái trước/sau và lý do, không chứa mật khẩu. Khóa không sửa liên hệ, đơn, lịch sử, giỏ hoặc tồn; khách bị khóa không đăng nhập được và token cũ không đọc được giỏ theo cơ chế kiểm tra tài khoản hiện có.
+
+### UC liên quan và kiểm tra
+
+UC-01 dùng trạng thái tài khoản để từ chối đăng nhập. UC-03 và UC-06/07 tiếp tục kiểm tra tài khoản thực tế; UC-08 dùng chung lịch sử đơn theo mã khách. UC-11 dùng chung TaiKhoan.DoiTrangThai; UC-13 có cùng quyền nhân viên cửa hàng. Không triển khai trước nghiệp vụ UC-15.
+
+Đạt **25 yêu cầu HTTP** UC-14: quyền theo tác nhân, từ khóa/mã/điện thoại, hồ sơ và số đơn thật, email trống, lỗi đầu vào/không tìm thấy, lý do bắt buộc, đồng bộ khóa/mở, đăng nhập/token cũ, trạng thái đã đổi và bảo toàn đơn/liên hệ. Gây lỗi sau INSERT nhật ký trên SQL thật chứng minh rollback cả tài khoản/hồ sơ/nhật ký. Kiểm tra riêng phương thức DoiTrangThai vẫn đồng bộ nhân viên UC-11. Chỉ biên dịch kho kiểm tra UC-03 bị ảnh hưởng bởi interface, không chạy lại toàn bộ UC cũ.
+
+Web đạt tra cứu, hồ sơ chỉ đọc, escape HTML, 375/768/1440px, trạng thái trống, lỗi mạng/thử lại và đăng xuất. WinForms đạt tìm/hồ sơ, kiểm tra lý do, khóa/mở thật, trạng thái cũ 409, tải lại bảng, trống và thiếu phiên. Đã xem ảnh hai giao diện. Bộ kiểm tra dùng dữ liệu tạm, API cổng riêng và tự dọn dữ liệu/tiến trình; không thay tài khoản mẫu.
+
+```powershell
+dotnet build BackEnd/KiemThu/UC14_QuanLyKhachHang/LoViSong.KiemThuQuanLyKhachHang.csproj --output BackEnd/KiemThu/UC14_QuanLyKhachHang/obj/ChayKiemThu
+dotnet BackEnd/KiemThu/UC14_QuanLyKhachHang/obj/ChayKiemThu/LoViSong.KiemThuQuanLyKhachHang.dll
+# Web cần Playwright/Edge, cấu hình LOVISONG_PLAYWRIGHT/LOVISONG_BROWSER nếu cần.
+dotnet BackEnd/KiemThu/UC14_QuanLyKhachHang/obj/ChayKiemThu/LoViSong.KiemThuQuanLyKhachHang.dll --web
+dotnet build FrontEnd/Desktop/LoViSong.Desktop.csproj --output FrontEnd/Desktop/obj/KiemThuUC14
+dotnet BackEnd/KiemThu/UC14_QuanLyKhachHang/obj/ChayKiemThu/LoViSong.KiemThuQuanLyKhachHang.dll --desktop
+```
+
+## UC-15 đã triển khai
+
+Đã đọc đặc tả UC-15.1–15.4, các lớp 4.3.6–4.3.9/NhatKyQuanTri và trực tiếp bốn hình sequence 3.53–3.56. Người dùng duyệt ba ý, giới hạn đúng UC-15: kỹ thuật tối thiểu cho kho/giao dịch/BLL/API/DTO/hai giao diện; thêm `Banh.DoiTrangThaiBan(string)` để mở lại/đổi trạng thái; cho nhật ký NHAP_THEM bằng 0 riêng khi lý do là “Khởi tạo tồn ban đầu”. Điều chỉnh thông thường vẫn khác 0. Không thay schema 17 bảng/104 cột, không thêm quản lý danh mục hoặc upload tệp ảnh.
+
+### Vị trí mã nguồn và dùng chung
+
+- Domain: `BackEnd/Domain/KhachHang/UC04_XemBanh/Banh.cs` bổ sung đúng KiemTraTrungTen/TaoBanh/CapNhatThongTin/NgungBan và DoiTrangThaiBan đã duyệt. `TonBanh.cs` cùng thư mục bổ sung KhoiTaoTon; dùng lại TinhSoKhaDung/DieuChinhTon. Thuộc tính và phương thức vẫn cùng file, không sao chép lớp sang UC-15.
+- Dùng lại `DanhMucBanh.TimTheoMa`, `NhatKyTon.GhiBienDong` ở Domain/DungChung/UC13_QuanLyDonHang và `NhatKyQuanTri.GhiNhatKy`. Quyền thực tế/mã nhân viên Admin lấy bằng `IKhoDoiSoatCOD.TimNhanVienTheoTaiKhoan`, không nhận ID người thao tác từ form.
+- DAL dùng chung: KhoBanh thêm đọc quản lý/tạo/sửa/trạng thái; KhoTonBanh thêm khởi tạo. TimTheoMa và đọc tồn dùng cùng kết nối/khóa khi có giao dịch. Unique tên, phép ghi tồn có điều kiện và transaction bảo đảm không trùng tên, thiếu lượng giữ hoặc tạo bánh dở dang.
+- BLL: `BackEnd/BLL/Admin/UC15_QuanLyBanh/DichVuQuanLyBanh.cs`; đọc dùng chung ở `BackEnd/BLL/DungChung/UC15_QuanLyBanh/DichVuTraCuuTon.cs`. Contracts/Requests/Admin và Responses/DungChung có thư mục UC15_QuanLyBanh tương ứng.
+- API: `BackEnd/API/Controllers/DungChung/UC15_QuanLyBanh/DieuKhienQuanLyBanh.cs`. GET `/api/quan-ly-banh` có tuKhoa/maBanh/maDanhMuc cho nhân viên/Admin; POST tạo, PUT `/{maBanh}` sửa/trạng thái và POST `/{maBanh}/dieu-chinh-ton` chỉ Admin.
+- WinForms: `FrontEnd/Desktop/Admin/UC15_QuanLyBanh/UcQuanLyBanh.cs`, `UcTonBanh.cs`, `FrmBanh.cs`; client tại ApiClients/Admin/UC15_QuanLyBanh. Trang tồn kế thừa phần tải/lỗi/API của trang bánh, không lặp các hàm. Mở Quản lý bánh → Thêm/Cập nhật; trạng thái trong form có Đang bán/Tạm ngừng/Hết hàng. Mở Tồn bánh → Điều chỉnh, nhập lượng tăng/giảm và lý do.
+- Web nhân viên: `FrontEnd/Web/NhanVien/UC15_QuanLyBanh/GiaoDienTraCuuTon.js`, `XuLyTraCuuTon.js`; client tại ApiClients/NhanVien/UC15_QuanLyBanh. Vào `TrangNhanVien.html#staff/stock`. Chỉ tra cứu, không có thao tác sửa tồn.
+
+### Sequence → lớp/phương thức
+
+| Hình / UC | Thứ tự BLL → Domain | Nhánh/điều kiện |
+|---|---|---|
+| 3.53 / 15.1 | DanhMucBanh.TimTheoMa → Banh.KiemTraTrungTen → Banh.TaoBanh → TonBanh.KhoiTaoTon → NhatKyTon.GhiBienDong | Danh mục hoạt động, tên không trùng, giá dương tối đa hai số lẻ, tồn nguyên không âm. Trạng thái tạo mặc định DANG_BAN; áp dụng trạng thái form qua phương thức đã duyệt trong cùng transaction. Tồn bằng 0 vẫn ghi nhật ký khởi tạo. |
+| 3.54 / 15.2 | Banh.TimTheoMa → DanhMucBanh.TimTheoMa → Banh.CapNhatThongTin → [TAM_NGUNG] NgungBan / [trạng thái khác] DoiTrangThaiBan | Kiểm tra dữ liệu trước lưu; UNIQUE chặn trùng tên. Không thay chi tiết đơn cũ hoặc tồn. Mở lại chỉ đổi trạng thái, không tự tăng tồn. |
+| 3.55 / 15.3 | Banh.TimTheoMa → TonBanh.TinhSoKhaDung → TonBanh.DieuChinhTon → NhatKyTon.GhiBienDong → NhatKyQuanTri.GhiNhatKy | Tồn hiện tại được đọc/khóa trong transaction; lượng khác 0, lý do bắt buộc, hiện có mới không nhỏ hơn đang giữ và không vượt INT. Lưu trước/sau và Admin. Bất kỳ lỗi ghi nào rollback tồn và nhật ký. |
+| 3.56 / 15.4 | [chọn mã] Banh.TimTheoMa → [chọn danh mục] Banh.LocTheoDanhMuc → TonBanh.TinhSoKhaDung | Mặc định danh sách nội bộ do kho đọc; không thay hành vi danh sách công khai UC-04/05. Lọc vẫn giữ bánh tạm ngừng để cảnh báo. Không có bánh trả trống theo quyết định đã chốt; mã không tồn tại trả 404. Thiếu tồn trả số null/cảnh báo, không tự gán 0; lỗi API bỏ số liệu cũ. |
+
+Ảnh nhận đường dẫn `/Web/Assets/images/...` hoặc URL HTTP(S), lưu đúng hinh_anh_url hiện có. Form giữ thông tin khi lỗi nhập/lưu; chặn gửi lặp. Mất kết nối hoặc quá hạn lúc ghi yêu cầu đóng form/tải lại để kiểm tra kết quả, không tự gửi lại điều chỉnh tồn. Không sửa dữ liệu mẫu hay thông tin đơn hàng.
+
+### UC liên quan và kiểm tra
+
+UC-04/05 đọc tên, giá và trạng thái hiện hành. UC-06/07 tiếp tục kiểm tra giá, trạng thái và khả dụng trước giỏ/đặt bánh. UC-08/09/13 dùng chung hoàn giữ/chốt bán/điều chỉnh tồn; UC-15 không thay nghiệp vụ các UC này. UC-12 giữ doanh số theo giá snapshot. UC-15.3 không tự hủy đơn để giảm tồn; nếu lượng mới thiếu phần đang giữ thì từ chối.
+
+Đạt **29 yêu cầu HTTP**: quyền, thêm/khởi tạo 0/nhật ký, trùng tên, giá sai/số lẻ, danh mục sai, tồn âm, lý do, tăng/giảm/vượt INT/thiếu lượng giữ, sửa/ngừng/mở, giá công khai mới và bảo toàn snapshot/tồn đơn cũ, lọc/trống/thiếu dữ liệu tồn. Gây lỗi sau INSERT nhật ký tồn khi tạo và sau nhật ký quản trị khi điều chỉnh để chứng minh rollback SQL thật. Kiểm tra riêng thêm nhánh bánh ngừng bán khi lọc danh mục và cảnh báo danh mục ngừng sử dụng.
+
+Web đạt tên/mã/danh mục, phép tính khả dụng thật, chỉ đọc, cảnh báo, escape HTML, 375/768/1440px, trống/lỗi/thử lại/đăng xuất. WinForms đạt hai trang, thêm/sửa/ngừng qua form, lý do, từ chối giảm âm, điều chỉnh đúng và bảng trống. Đã xem ảnh bảng/biểu mẫu. Các kho kiểm tra UC-05/06/07/08/09 bị ảnh hưởng interface chỉ được biên dịch, không chạy lại toàn bộ các UC cũ. Dữ liệu thử và API cổng riêng tự dọn sau chạy.
+
+```powershell
+dotnet build BackEnd/KiemThu/UC15_QuanLyBanh/LoViSong.KiemThuQuanLyBanh.csproj --output BackEnd/KiemThu/UC15_QuanLyBanh/obj/ChayKiemThu
+dotnet BackEnd/KiemThu/UC15_QuanLyBanh/obj/ChayKiemThu/LoViSong.KiemThuQuanLyBanh.dll
+# Kiểm tra riêng cảnh báo/lọc, không chạy lại các luồng ghi:
+dotnet BackEnd/KiemThu/UC15_QuanLyBanh/obj/ChayKiemThu/LoViSong.KiemThuQuanLyBanh.dll --tra-cuu
+# Web cần Playwright/Edge; có thể cấu hình LOVISONG_PLAYWRIGHT/LOVISONG_BROWSER.
+dotnet BackEnd/KiemThu/UC15_QuanLyBanh/obj/ChayKiemThu/LoViSong.KiemThuQuanLyBanh.dll --web
+dotnet build FrontEnd/Desktop/LoViSong.Desktop.csproj --output FrontEnd/Desktop/obj/KiemThuUC15
+dotnet BackEnd/KiemThu/UC15_QuanLyBanh/obj/ChayKiemThu/LoViSong.KiemThuQuanLyBanh.dll --desktop
+```

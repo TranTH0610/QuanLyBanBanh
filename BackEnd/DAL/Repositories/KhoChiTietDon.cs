@@ -17,6 +17,37 @@ public sealed class KhoChiTietDon : IKhoChiTietDon
         giaoDich = giaoDichDuLieu;
     }
 
+    /// <summary>UC-12.3: mỗi chi tiết chỉ lấy một lần theo phiếu thu đủ đầu tiên của đơn.</summary>
+    public List<ChiTietDon> LayChiTietDaBan(DateTime tuNgay, DateTime denNgay)
+    {
+        using SqlConnection ketNoi = boKetNoi.CreateConnection();
+        ketNoi.Open();
+        using SqlCommand lenh = new(KhoPhieuThuCOD.TruyVanPhieuHopLe + """
+            SELECT c.don_hang_id,c.banh_id,c.ten_banh_dat,c.don_gia_dat,c.so_luong_dat,c.thanh_tien
+            FROM dbo.CHI_TIET_DON c JOIN PhieuHopLe p ON p.don_hang_id=c.don_hang_id
+            WHERE p.thu_tu=1 AND p.thoi_diem_thu>=@tu AND p.thoi_diem_thu<=@den
+            ORDER BY c.don_hang_id,c.banh_id;
+            """, ketNoi);
+        lenh.Parameters.Add("@tu", SqlDbType.DateTime2).Value = tuNgay;
+        lenh.Parameters.Add("@den", SqlDbType.DateTime2).Value = denNgay;
+        using SqlDataReader dong = lenh.ExecuteReader();
+        List<ChiTietDon> ketQua = new();
+        while (dong.Read())
+        {
+            ketQua.Add(new ChiTietDon(this)
+            {
+                MaDonHang = dong.GetInt32(0),
+                MaBanh = dong.GetInt32(1),
+                TenBanhLucDat = dong.GetString(2),
+                DonGiaLucDat = dong.GetDecimal(3),
+                SoLuongDat = dong.GetInt32(4),
+                ThanhTien = dong.GetDecimal(5)
+            });
+        }
+
+        return ketQua;
+    }
+
     /// <summary>Lưu thành tiền Domain đã tính trong cùng transaction với đơn và giữ tồn.</summary>
     public void TaoChiTiet(ChiTietDon chiTiet)
     {

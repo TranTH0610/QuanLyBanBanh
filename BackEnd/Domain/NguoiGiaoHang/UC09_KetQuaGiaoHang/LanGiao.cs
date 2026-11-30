@@ -20,6 +20,42 @@ public class LanGiao
         khoLanGiao = khoLuuTru;
     }
 
+    /// <summary>UC-13.5: lấy lịch sử lần giao để xác định lần cuối và số lần tiếp theo.</summary>
+    public List<LanGiao> LayTheoDon(int maDonHang)
+    {
+        if (maDonHang <= 0)
+        {
+            throw new ArgumentException("Mã đơn không hợp lệ.");
+        }
+
+        return khoLanGiao.LayTheoDon(maDonHang);
+    }
+
+    /// <summary>UC-13.4/13.5: tạo phân công mới, giữ nguyên các lần giao trước.</summary>
+    public LanGiao TaoLanGiao(int maDonHang, int maNguoiGiaoHang, int lanThu)
+    {
+        if (maDonHang <= 0 || maNguoiGiaoHang <= 0 || lanThu <= 0)
+        {
+            throw new ArgumentException("Thông tin phân công không hợp lệ.");
+        }
+
+        LanGiao lan = new(khoLanGiao)
+        {
+            MaDonHang = maDonHang,
+            MaNguoiGiaoHang = maNguoiGiaoHang,
+            LanThu = lanThu,
+            KetQuaLanGiao = "DANG_GIAO",
+            ThoiDiemBanGiao = DateTime.UtcNow
+        };
+        lan.MaLanGiao = khoLanGiao.TaoLanGiao(lan);
+        if (lan.MaLanGiao <= 0)
+        {
+            throw new InvalidOperationException("Không thể phân công: đơn/người giao vừa thay đổi hoặc đã có lần giao đang thực hiện.");
+        }
+
+        return lan;
+    }
+
     /// <summary>Đọc phân công của người giao đã được xác định từ tài khoản.</summary>
     public List<LanGiao> LayTheoNguoiGiao(int maNguoiGiaoHang)
     {

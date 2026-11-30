@@ -18,6 +18,18 @@ public sealed class KhachHang
         khoLuuTruKhachHang = khoKhachHang;
     }
 
+    /// <summary>UC-14: tìm khách theo mã/tên/điện thoại, rỗng là danh sách hiện có.</summary>
+    public List<KhachHang> TimKiem(string tuKhoa)
+    {
+        string tuDaChuanHoa = tuKhoa.Trim();
+        if (tuDaChuanHoa.Length > 150)
+        {
+            throw new ArgumentException("Từ khóa tối đa 150 ký tự.");
+        }
+
+        return khoLuuTruKhachHang.TimKiem(tuDaChuanHoa);
+    }
+
     /// <summary>Kiểm tra số điện thoại hoặc email đã nhập có được sử dụng hay chưa.</summary>
     public bool KiemTraTrungLienHe(string? email, string soDienThoai)
     {

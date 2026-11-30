@@ -17,6 +17,50 @@ public sealed class KhoLanGiao : IKhoLanGiao
         giaoDich = giaoDichDuLieu;
     }
 
+    /// <summary>UC-13: đọc các lần giao cùng kết nối đang xử lý đơn.</summary>
+    public List<LanGiao> LayTheoDon(int maDonHang)
+    {
+        const string sql = """
+            SELECT lan_giao_id,don_hang_id,giao_hang_id,lan_thu,ket_qua_lan_giao,ly_do_that_bai,thoi_diem_ban_giao,thoi_diem_ket_qua
+            FROM dbo.LAN_GIAO WHERE don_hang_id=@don ORDER BY lan_thu;
+            """;
+        using SqlConnection? ketNoi = giaoDich.DangThucHien ? null : boKetNoi.CreateConnection();
+        ketNoi?.Open();
+        using var lenh = giaoDich.DangThucHien ? giaoDich.TaoLenhGhi(sql) : new SqlCommand(sql, ketNoi);
+        lenh.Parameters.Add("@don", SqlDbType.Int).Value = maDonHang;
+        using var dong = lenh.ExecuteReader();
+        List<LanGiao> cacLan = new();
+        while (dong.Read())
+        {
+            cacLan.Add(DocLanGiao(dong));
+        }
+
+        return cacLan;
+    }
+
+    /// <summary>Ghi lần tiếp theo duy nhất khi người giao còn đúng quyền và đơn chưa thu COD.</summary>
+    public int TaoLanGiao(LanGiao lan)
+    {
+        using var lenh = giaoDich.TaoLenhGhi("""
+            INSERT dbo.LAN_GIAO(don_hang_id,giao_hang_id,lan_thu,ket_qua_lan_giao,thoi_diem_ban_giao)
+            OUTPUT INSERTED.lan_giao_id
+            SELECT @don,@nguoi,@thu,N'DANG_GIAO',@luc
+            WHERE EXISTS (SELECT 1 FROM dbo.DON_HANG WHERE don_hang_id=@don AND trang_thai_don IN (N'DANG_LAM',N'GIAO_THAT_BAI'))
+                AND EXISTS (SELECT 1 FROM dbo.NHAN_VIEN n JOIN dbo.TAI_KHOAN a ON a.tai_khoan_id=n.tai_khoan_id
+                    WHERE n.nhan_vien_id=@nguoi AND n.loai_nhan_vien=N'GIAO_HANG' AND n.trang_thai=N'ACTIVE'
+                        AND a.vai_tro=N'GIAO_HANG' AND a.trang_thai=N'ACTIVE')
+                AND @thu=(SELECT ISNULL(MAX(lan_thu),0)+1 FROM dbo.LAN_GIAO WHERE don_hang_id=@don)
+                AND NOT EXISTS (SELECT 1 FROM dbo.LAN_GIAO WHERE don_hang_id=@don AND ket_qua_lan_giao=N'DANG_GIAO')
+                AND NOT EXISTS (SELECT 1 FROM dbo.PHIEU_THU_COD p JOIN dbo.LAN_GIAO l ON l.lan_giao_id=p.lan_giao_id
+                    WHERE l.don_hang_id=@don);
+            """);
+        lenh.Parameters.Add("@don", SqlDbType.Int).Value = lan.MaDonHang;
+        lenh.Parameters.Add("@nguoi", SqlDbType.Int).Value = lan.MaNguoiGiaoHang;
+        lenh.Parameters.Add("@thu", SqlDbType.Int).Value = lan.LanThu;
+        lenh.Parameters.Add("@luc", SqlDbType.DateTime2).Value = lan.ThoiDiemBanGiao;
+        return lenh.ExecuteScalar() is int ma ? ma : 0;
+    }
+
     /// <summary>Không coi mã tài khoản là mã nhân viên; xác minh cả vai trò, loại và trạng thái thật.</summary>
     public int TimNguoiGiaoTheoTaiKhoan(int maTaiKhoan)
     {

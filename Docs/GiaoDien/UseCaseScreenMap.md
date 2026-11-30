@@ -1,6 +1,6 @@
 # Đối chiếu Use Case và giao diện
 
-Nguồn: đặc tả UC trong tài liệu nhóm và các quyết định đã thống nhất trong DatabaseSchema.md. Thương hiệu LÒ VI SÓNG. UC-01–UC-11 đã nối API; các UC sau vẫn là thiết kế và thao tác mẫu. Xem [UseCaseMapping.md](../UseCaseMapping.md) về điểm tích hợp và vị trí các lớp dùng chung.
+Nguồn: đặc tả UC trong tài liệu nhóm và các quyết định đã thống nhất trong DatabaseSchema.md. Thương hiệu LÒ VI SÓNG. UC-01–UC-15 đã nối API; màn hình Tổng quan vẫn dùng dữ liệu mẫu. Xem [UseCaseMapping.md](../UseCaseMapping.md) về điểm tích hợp và vị trí các lớp dùng chung.
 
 ## Khách hàng trên Web
 
@@ -36,9 +36,9 @@ Nguồn: đặc tả UC trong tài liệu nhóm và các quyết định đã th
 | UC-13.4 | Hộp Phân công & bàn giao | Chọn người giao hoạt động và xác nhận đã bàn giao; chuyển DANG_GIAO |
 | UC-13.5 | Chi tiết đơn giao thất bại | Phân công lại trên cùng đơn; hoặc xử lý trả bánh, phân biệt còn bán được và hư hỏng |
 | UC-14.1 | #staff/customers | Tra cứu và xem lịch sử khách; không có thao tác chỉnh hồ sơ hoặc khóa |
-| UC-15.4 | #staff/stock | Hiện có, đang giữ, khả dụng; không có thao tác điều chỉnh |
+| UC-15.4 | #staff/stock | API thật theo tên/mã/danh mục; hiện có, đang giữ, khả dụng và cảnh báo; chỉ đọc |
 
-Phương án trả bánh trong prototype phân biệt toàn bộ bánh còn bán được hoặc toàn bộ đã hư. Trường hợp tình trạng từng bánh khác nhau cần được triển khai chi tiết khi làm nghiệp vụ thật, không được coi lựa chọn minh họa này là quy tắc dữ liệu mới.
+UC-13 đã nối API thật. Trả bánh kiểm kê số hư theo từng loại, chỉ hủy sau xác nhận đã nhận/kiểm tra; hoàn lượng giữ và loại phần hư cùng giao dịch. Có ghi hướng xử lý khi đơn vẫn GIAO_THAT_BAI theo phương án người dùng đã duyệt. Xem [ánh xạ UC-13](../UseCaseMapping.md#uc-13-đã-triển-khai).
 
 ## Người giao hàng trên Web
 
@@ -59,17 +59,17 @@ Phương án trả bánh trong prototype phân biệt toàn bộ bánh còn bán
 | UC-11.1 | Admin/UC11_QuanLyNhanVien/UcNhanVien.cs | Danh sách nhân viên và người giao, tìm kiếm |
 | UC-11.2 | FrmNhanVien | API thật tạo tài khoản/hồ sơ/nhật ký, mật khẩu băm; hai vai trò nhân viên/người giao |
 | UC-11.3 | FrmNhanVien / xác nhận khóa trong UcNhanVien | API thật sửa hồ sơ/đổi vai trò/khóa/mở, chặn khi còn phân công đang giao, giữ lịch sử |
-| UC-12.1 | Admin/UC12_BaoCaoThongKe/UcBaoCao.cs | Khoảng ngày và bảng số đơn theo trạng thái |
-| UC-12.2 | UcBaoCao | COD từ đơn hoàn thành có phiếu thu; theo thời điểm thu; không phụ thuộc đối soát |
-| UC-12.3 | UcBaoCao | Xếp bánh theo số lượng đã bán của đơn hoàn thành trong kỳ |
+| UC-12.1 | Admin/UC12_BaoCaoThongKe/UcBaoCao.cs | API thật; số đơn theo ngày tạo, đủ tám trạng thái; kỳ trống hiển thị 0 |
+| UC-12.2 | UcBaoCao | API thật; đơn hoàn thành thu đủ COD, theo ngày thu; không cộng trùng hoặc phụ thuộc đối soát |
+| UC-12.3 | UcBaoCao | API thật; theo ngày thu đủ COD; giữ bánh ngừng bán và doanh số theo giá snapshot |
 | UC-14.1 | Admin/UC14_QuanLyKhachHang/UcKhachHang.cs | Danh sách, hồ sơ, lịch sử mua hàng của khách |
 | UC-14.2 | Hộp khóa/mở trong UcKhachHang | Khóa cần lý do; giữ hồ sơ và lịch sử |
-| UC-15.1 | Admin/UC15_QuanLyBanh/UcQuanLyBanh.cs | Form thêm tên, danh mục, giá, tồn ban đầu, mô tả, ảnh mẫu và trạng thái |
-| UC-15.2 | Hộp cập nhật / ngừng bán trong UcQuanLyBanh | Sửa thông tin hoặc ngừng bán; không sửa snapshot đơn cũ |
-| UC-15.3 | Admin/UC15_QuanLyBanh/UcTonBanh.cs | Điều chỉnh tăng/giảm có lý do, không giảm hiện có dưới lượng giữ |
+| UC-15.1 | Admin/UC15_QuanLyBanh/UcQuanLyBanh.cs | API thật: tên, danh mục, giá, tồn ban đầu, mô tả, đường dẫn ảnh và trạng thái |
+| UC-15.2 | FrmBanh mở từ UcQuanLyBanh | API thật sửa thông tin, ngừng/mở bán; không sửa snapshot đơn cũ |
+| UC-15.3 | Admin/UC15_QuanLyBanh/UcTonBanh.cs | API thật tăng/giảm có lý do; không thiếu lượng giữ; hai nhật ký cùng transaction |
 
 Màn hình UcTongQuan là lối vào tổng hợp dữ liệu báo cáo UC-12, không thêm một nghiệp vụ quản trị đơn hàng cho Admin. Các lớp cửa sổ và điều khiển có vị trí tương đối dưới FrontEnd/Desktop.
 
 ## Những việc còn thuộc giai đoạn triển khai
 
-Kết nối API, xác thực/phân quyền phía máy chủ, lưu mật khẩu băm, upload ảnh thật, đồng bộ Web–WinForms, transaction giữ tồn/đơn/COD, xử lý cạnh tranh và thử lại an toàn chưa được hiện thực trong bản thiết kế. Đừng dùng prototype như hệ thống vận hành thật. Tên bảng, kiểu dữ liệu và quy tắc chuẩn xem DatabaseSchema.md.
+UC-01–UC-15 dùng API và database thật. UC-15 nhận đường dẫn ảnh/URL, chưa có upload tệp ảnh. Màn hình Tổng quan vẫn là mẫu. Các nhánh và giới hạn đã kiểm tra được ghi trong UseCaseMapping.md. Tên bảng, kiểu dữ liệu và quy tắc chuẩn xem DatabaseSchema.md.

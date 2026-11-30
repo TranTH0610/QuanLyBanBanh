@@ -3,6 +3,18 @@ namespace LoViSong.Domain;
 /// <summary>Đọc/ghi đơn trong cùng transaction, không nhận tổng tiền từ FrontEnd.</summary>
 public interface IKhoDonHang
 {
+    /// <summary>Khóa đúng đơn trong giao dịch trước khi nhân viên xử lý.</summary>
+    void KhoaXuLyDon(int maDonHang);
+
+    /// <summary>Đổi trạng thái với điều kiện trạng thái cũ và chưa có phiếu thu.</summary>
+    bool ChuyenTrangThai(int maDonHang, string trangThaiTu, string trangThaiDen);
+
+    /// <summary>Kiểm tra mọi phiếu thu trên đơn trước khi giao lại/trả bánh.</summary>
+    bool DaCoThuCOD(int maDonHang);
+
+    /// <summary>Đọc đơn theo ngày tạo và trạng thái; rỗng là mọi trạng thái.</summary>
+    List<DonHang> LocTheoThoiGian(DateTime tuNgay, DateTime denNgay, string trangThai);
+
     /// <summary>Đọc đơn theo định danh dùng chung cho giao hàng và xử lý đơn.</summary>
     DonHang? TimTheoMaId(int maDonHang);
 

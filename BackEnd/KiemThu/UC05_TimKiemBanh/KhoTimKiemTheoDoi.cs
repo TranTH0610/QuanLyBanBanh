@@ -7,6 +7,35 @@ namespace LoViSong.KiemThu.UC05_TimKiemBanh;
 /// <summary>Ghi thứ tự truy vấn danh mục/bánh rồi chuyển tới SQL thật, không thay dữ liệu.</summary>
 internal sealed class KhoTimKiemTheoDoi : IKhoBanh, IKhoDanhMucBanh
 {
+    /// <summary>Chuyển tiếp đọc quản lý theo hợp đồng dùng chung UC-15.</summary>
+    public List<Banh> LayQuanLy(string tuKhoa)
+    {
+        return khoBanh.LayQuanLy(tuKhoa);
+    }
+
+    /// <summary>Chuyển tiếp kiểm tra tên dùng chung.</summary>
+    public bool KiemTraTrungTen(string tenBanh)
+    {
+        return khoBanh.KiemTraTrungTen(tenBanh);
+    }
+
+    /// <summary>Chuyển tiếp tạo bánh; kho thật yêu cầu giao dịch khi ghi.</summary>
+    public int TaoBanh(Banh banh)
+    {
+        return khoBanh.TaoBanh(banh);
+    }
+
+    /// <summary>Chuyển tiếp cập nhật thông tin hiện hành.</summary>
+    public void CapNhatThongTin(Banh banh)
+    {
+        khoBanh.CapNhatThongTin(banh);
+    }
+
+    /// <summary>Chuyển tiếp trạng thái bán dùng chung.</summary>
+    public void DoiTrangThaiBan(int maBanh, string trangThaiMoi)
+    {
+        khoBanh.DoiTrangThaiBan(maBanh, trangThaiMoi);
+    }
     private readonly KhoBanh khoBanh;
     private readonly KhoDanhMucBanh khoDanhMuc;
     public List<string> CacLoiGoi { get; } = new();

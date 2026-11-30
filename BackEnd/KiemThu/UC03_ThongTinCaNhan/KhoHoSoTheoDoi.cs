@@ -68,6 +68,12 @@ internal sealed class KhoHoSoTheoDoi : IKhoKhachHang, IKhoDiaChiGiao, IGiaoDichD
         };
     }
 
+    /// <summary>Chuyển tiếp tìm kiếm để giữ tương thích hợp đồng kho dùng chung UC-14.</summary>
+    public List<HoSoKhachHang> TimKiem(string tuKhoa)
+    {
+        return khoKhach.TimKiem(tuKhoa);
+    }
+
     /// <summary>Ghi liên hệ thật trong transaction trước khi tới bước địa chỉ.</summary>
     public void CapNhatLienHe(int maKhachHang, string hoTen, string soDienThoai, string? email)
     {

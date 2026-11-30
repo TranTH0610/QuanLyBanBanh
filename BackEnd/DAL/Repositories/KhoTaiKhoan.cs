@@ -34,7 +34,7 @@ public sealed class KhoTaiKhoan : IKhoTaiKhoan
         };
     }
 
-    /// <summary>Đổi khả năng truy cập và đồng bộ trạng thái làm việc của hồ sơ nhân viên.</summary>
+    /// <summary>Đổi khả năng truy cập và đồng bộ hồ sơ nhân viên hoặc khách trong cùng giao dịch.</summary>
     public bool DoiTrangThai(int maTaiKhoan, string trangThaiMoi)
     {
         using SqlCommand lenh = _giaoDich.TaoLenhGhi("""
@@ -42,6 +42,9 @@ public sealed class KhoTaiKhoan : IKhoTaiKhoan
             DECLARE @da_sua INT=@@ROWCOUNT;
             UPDATE dbo.NHAN_VIEN SET trang_thai=CASE WHEN @trang_thai=N'ACTIVE' THEN N'ACTIVE' ELSE N'INACTIVE' END
             WHERE tai_khoan_id=@ma AND loai_nhan_vien IN (N'CUA_HANG',N'GIAO_HANG');
+            UPDATE k SET trang_thai=CASE WHEN @trang_thai=N'ACTIVE' THEN N'NORMAL' ELSE N'BLOCKED' END
+            FROM dbo.KHACH_HANG k JOIN dbo.TAI_KHOAN a ON a.tai_khoan_id=k.tai_khoan_id
+            WHERE k.tai_khoan_id=@ma AND a.vai_tro=N'KHACH_HANG';
             SELECT @da_sua;
             """);
         lenh.Parameters.Add("@ma", SqlDbType.Int).Value = maTaiKhoan;

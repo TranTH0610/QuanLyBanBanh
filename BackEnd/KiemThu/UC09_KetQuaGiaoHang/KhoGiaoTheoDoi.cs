@@ -7,6 +7,50 @@ namespace LoViSong.KiemThu.UC09_KetQuaGiaoHang;
 /// <summary>Kho theo dõi dùng SQL thật để kiểm tra thứ tự sequence và rollback sau ghi lịch sử.</summary>
 internal sealed class KhoGiaoTheoDoi : IKhoLanGiao, IKhoDonHang, IKhoPhieuThuCOD, IKhoTonBanh, IKhoLichSuDon
 {
+    /// <summary>Chuyển tiếp khởi tạo tồn để tương thích kho dùng chung UC-15.</summary>
+    public void KhoiTaoTon(int maBanh, int soLuongBanDau)
+    {
+        ton.KhoiTaoTon(maBanh, soLuongBanDau);
+    }
+    /// <summary>Chuyển tiếp khóa đơn dùng chung với UC-13.</summary>
+    public void KhoaXuLyDon(int maDonHang)
+    {
+        don.KhoaXuLyDon(maDonHang);
+    }
+
+    /// <summary>Chuyển tiếp điều kiện chuyển trạng thái của nhân viên.</summary>
+    public bool ChuyenTrangThai(int maDonHang, string trangThaiTu, string trangThaiDen)
+    {
+        return don.ChuyenTrangThai(maDonHang, trangThaiTu, trangThaiDen);
+    }
+
+    /// <summary>Chuyển tiếp kiểm tra thu COD trên mọi lần giao của đơn.</summary>
+    public bool DaCoThuCOD(int maDonHang)
+    {
+        return don.DaCoThuCOD(maDonHang);
+    }
+
+    /// <summary>Chuyển tiếp điều chỉnh tồn cho hợp đồng dùng chung.</summary>
+    public bool DieuChinhTon(int maBanh, int soLuongThayDoi)
+    {
+        return ton.DieuChinhTon(maBanh, soLuongThayDoi);
+    }
+    /// <summary>Chuyển tiếp đọc lịch sử lần giao của UC-13.</summary>
+    List<LanGiao> IKhoLanGiao.LayTheoDon(int maDonHang)
+    {
+        return lan.LayTheoDon(maDonHang);
+    }
+
+    /// <summary>Chuyển tiếp tạo phân công của UC-13.</summary>
+    public int TaoLanGiao(LanGiao lanGiao)
+    {
+        return lan.TaoLanGiao(lanGiao);
+    }
+    /// <summary>Chuyển tiếp truy vấn báo cáo mới để giữ hợp đồng kho dùng chung.</summary>
+    public List<DonHang> LocTheoThoiGian(DateTime tuNgay, DateTime denNgay, string trangThai)
+    {
+        return don.LocTheoThoiGian(tuNgay, denNgay, trangThai);
+    }
     /// <summary>Chuyển tiếp phép tra cứu phiếu dùng chung với UC-10.</summary>
     public List<PhieuThuCOD> LayTheoKhoangNgay(DateTime tuNgay, DateTime denNgay)
     {

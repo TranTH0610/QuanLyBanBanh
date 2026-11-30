@@ -388,3 +388,11 @@ Kiểm tra riêng: chạy thử rollback, nhập chính thức, chạy lại ch�
 Giữ nguyên 17 bảng/104 cột. DOI_SOAT_COD lưu duy nhất một khoản cho mỗi phiếu. Khi Admin kiểm tra, người/thời điểm hiện tại được cập nhật; NHAT_KY_QUAN_TRI với hành động KIEM_TRA_COD, đối tượng DOI_SOAT_COD và ID đối soát lưu JSON trước/sau, người nhận/thời điểm bàn giao gốc và người kiểm tra. Đọc nhật ký đầu tiên để khôi phục thông tin nhận tiền ban đầu; không thêm cột để giữ lịch sử. Cập nhật và nhật ký trong cùng transaction. Không sửa tiền thu, tiền bàn giao, đơn, tồn hoặc tạo thêm doanh thu.
 
 Đã chạy [05_BoSungHoSoAdmin.sql](../Database/Scripts/05_BoSungHoSoAdmin.sql): tài khoản CauChanToDi đã tồn tại nhưng thiếu NHAN_VIEN; bổ sung hồ sơ Quản lý cửa hàng / ADMIN / ACTIVE, điện thoại mẫu 0905678901 theo phương án đã trình bày trước yêu cầu hoàn thành. Không đổi mật khẩu hoặc tài khoản. Script không ghi đè hồ sơ đã có. Chi tiết lớp/API/kiểm tra tại [DoiSoatCOD.md](DoiSoatCOD.md).
+
+## Quyết định UC-12 ngày 2026-11-30
+
+Người dùng chốt doanh thu và bánh bán chạy theo ngày người giao xác nhận thu đủ COD; thống kê số đơn theo ngày tạo. Chỉ tính đơn hoàn thành có lần giao thành công, đúng người và đủ tổng COD; mỗi đơn tính một lần theo phiếu hợp lệ đầu tiên, không phụ thuộc bàn giao/đối soát. Doanh số bánh giữ giá snapshot, không gồm phí giao. Báo cáo chỉ đọc, giữ nguyên schema 17 bảng/104 cột. Chi tiết ánh xạ tại [UseCaseMapping.md](UseCaseMapping.md#uc-12-đã-triển-khai).
+
+## Quyết định UC-13 đã được người dùng duyệt
+
+Nhánh trả bánh: chỉ hủy sau xác nhận nhận và kiểm tra bánh trả về. Kiểm kê số hư từng loại; hoàn lượng giữ toàn bộ, chỉ giảm hiện có phần hư. NHAT_KY_TON dùng HOAN_GIU và DIEU_CHINH đúng tập giá trị hiện có, actor là NHAN_VIEN; cùng transaction với đơn/tồn/lịch sử. Chưa nhận bánh hoặc chưa thể giao lại thì giữ GIAO_THAT_BAI; được phép ghi hướng xử lý vào LICH_SU_DON với trạng thái trước/sau cùng GIAO_THAT_BAI bằng phương thức GhiHuongXuLy đã duyệt. Không thay schema 17 bảng/104 cột, không ghi đè snapshot/ghi chú khách. Từ chối trước giao dùng TU_CHOI theo quyết định trước đó. Xem [ánh xạ UC-13](UseCaseMapping.md#uc-13-đã-triển-khai).

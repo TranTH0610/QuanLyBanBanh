@@ -68,6 +68,12 @@ public class NhanVien
         return khoNhanVien.TimTheoMa(maNhanVien);
     }
 
+    /// <summary>UC-13.4: kiểm tra trạng thái làm việc theo sơ đồ lớp.</summary>
+    public bool KiemTraDangHoatDong()
+    {
+        return TrangThai == "ACTIVE";
+    }
+
     /// <summary>Kiểm tra và sửa tên, loại nhân viên, điện thoại; không đổi tài khoản gắn hồ sơ.</summary>
     public void CapNhatHoSo(string hoTen, string loaiNhanVien, string soDienThoai)
     {

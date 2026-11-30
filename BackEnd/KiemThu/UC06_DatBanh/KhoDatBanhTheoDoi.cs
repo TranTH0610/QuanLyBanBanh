@@ -7,6 +7,44 @@ namespace LoViSong.KiemThu.UC06_DatBanh;
 /// <summary>Ghi thứ tự giữ/tạo/tính tổng và chèn lỗi chi tiết; transaction SQL thật phải hoàn tác toàn bộ.</summary>
 internal sealed class KhoDatBanhTheoDoi : IKhoTonBanh, IKhoDonHang, IKhoChiTietDon
 {
+    /// <summary>Chuyển tiếp khởi tạo tồn để tương thích kho dùng chung UC-15.</summary>
+    public void KhoiTaoTon(int maBanh, int soLuongBanDau)
+    {
+        ton.KhoiTaoTon(maBanh, soLuongBanDau);
+    }
+    /// <summary>Chuyển tiếp khóa đơn dùng chung với UC-13.</summary>
+    public void KhoaXuLyDon(int maDonHang)
+    {
+        don.KhoaXuLyDon(maDonHang);
+    }
+
+    /// <summary>Chuyển tiếp điều kiện chuyển trạng thái của nhân viên.</summary>
+    public bool ChuyenTrangThai(int maDonHang, string trangThaiTu, string trangThaiDen)
+    {
+        return don.ChuyenTrangThai(maDonHang, trangThaiTu, trangThaiDen);
+    }
+
+    /// <summary>Chuyển tiếp kiểm tra thu COD trên mọi lần giao của đơn.</summary>
+    public bool DaCoThuCOD(int maDonHang)
+    {
+        return don.DaCoThuCOD(maDonHang);
+    }
+
+    /// <summary>Chuyển tiếp điều chỉnh tồn cho hợp đồng dùng chung.</summary>
+    public bool DieuChinhTon(int maBanh, int soLuongThayDoi)
+    {
+        return ton.DieuChinhTon(maBanh, soLuongThayDoi);
+    }
+    /// <summary>Chuyển tiếp truy vấn báo cáo mới để giữ hợp đồng kho dùng chung.</summary>
+    public List<DonHang> LocTheoThoiGian(DateTime tuNgay, DateTime denNgay, string trangThai)
+    {
+        return don.LocTheoThoiGian(tuNgay, denNgay, trangThai);
+    }
+    /// <summary>Chuyển tiếp đọc chi tiết thực bán, không thuộc luồng kiểm tra cũ.</summary>
+    public List<ChiTietDon> LayChiTietDaBan(DateTime tuNgay, DateTime denNgay)
+    {
+        return chiTiet.LayChiTietDaBan(tuNgay, denNgay);
+    }
     /// <summary>Chuyển tiếp phần hợp đồng dùng chung được bổ sung cho giao hàng.</summary>
     public DonHang? TimTheoMaId(int maDonHang)
     {

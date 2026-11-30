@@ -1,138 +1,172 @@
+using LoViSong.Contracts.Responses.DungChung.UC01_DangNhap;
+using LoViSong.Contracts.Responses.DungChung.UC14_QuanLyKhachHang;
+using LoViSong.Desktop.ApiClients.Admin.UC14_QuanLyKhachHang;
 using LoViSong.Desktop.DungChung;
 
 namespace LoViSong.Desktop.Admin.UC14_QuanLyKhachHang;
 
+/// <summary>Admin tra cứu, xem lịch sử và khóa/mở khách qua API thật.</summary>
 internal sealed class UcKhachHang : DesignPage
 {
-    private readonly DataGridView grid=Theme.Grid("Khách hàng","Liên hệ","Số đơn","Trạng thái");
-    private readonly Panel summary=new() { Dock=DockStyle.Fill };
-    private readonly TextBox search=Theme.Search("Tìm tên, số điện thoại hoặc email...");
-    private readonly ComboBox statusFilter=new()
+    private readonly KhachQuanLyKhachHang khachApi;
+    private readonly CancellationTokenSource huy = new();
+    private readonly DataGridView bang = Theme.Grid("Khách hàng", "Liên hệ", "Số đơn", "Trạng thái");
+    private readonly TextBox tuKhoa = Theme.Search("Họ tên, số điện thoại hoặc mã khách");
+    private readonly ComboBox locTrangThai = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 165 };
+    private readonly Button timKhach = Theme.Button("Tìm khách", true);
+    private readonly Label thongBao = Theme.Label("", 9, Theme.Muted);
+    private List<PhanHoiKhachHang> cacKhach = new();
+    private bool dangXuLy;
+    private bool daGiaiPhong;
+
+    /// <summary>Nhận phiên Admin từ cửa sổ chính; giữ bảng liên hệ rõ ràng.</summary>
+    public UcKhachHang(PhanHoiDangNhap? phien = null)
+        : base("Khách hàng của Lò", "Tra cứu hồ sơ, lịch sử đặt bánh và khóa hoặc mở tài khoản.")
     {
-        DropDownStyle=ComboBoxStyle.DropDownList,
-        Width=165,
-        AccessibleName="Lọc trạng thái tài khoản khách hàng"
-    };
-
-    public UcKhachHang() : base("Khách hàng của Lò", "Thông tin liên hệ, lịch sử mua bánh và trạng thái tài khoản.")
-    {
-        grid.Name="CustomerGrid";
-        search.Name="CustomerSearch";
-        statusFilter.Name="CustomerStatusFilter";
-        Theme.ActionColumn(grid,"Xem hồ sơ");
-        Theme.ActionColumn(grid,"Khóa / Mở");
-        Theme.PaintStatus(grid,3);
-        // Content determines column widths. Smaller windows can scroll horizontally.
-        grid.Columns[0].MinimumWidth=200;
-        grid.Columns[0].FillWeight=110;
-        grid.Columns[1].MinimumWidth=240;
-        grid.Columns[1].FillWeight=150;
-        grid.Columns[2].AutoSizeMode=DataGridViewAutoSizeColumnMode.None;
-        grid.Columns[2].Width=86;
-        grid.Columns[2].DefaultCellStyle.Alignment=DataGridViewContentAlignment.MiddleCenter;
-        grid.Columns[3].AutoSizeMode=DataGridViewAutoSizeColumnMode.None;
-        grid.Columns[3].Width=120;
-        grid.Columns[4].Width=108;
-        grid.Columns[4].MinimumWidth=108;
-        grid.Columns[5].Width=104;
-        grid.Columns[5].MinimumWidth=104;
-        grid.RowTemplate.Height=70;
-        grid.AutoSizeRowsMode=DataGridViewAutoSizeRowsMode.AllCells;
-        grid.DefaultCellStyle.Padding=new Padding(12,10,12,10);
-        grid.ShowCellToolTips=true;
-
-        search.Width=330;
-        statusFilter.Items.AddRange(["Tất cả trạng thái","Hoạt động","Đã khóa"]);
-        statusFilter.SelectedIndex=0;
-        search.TextChanged+=(_,_)=>RefreshRows();
-        statusFilter.SelectedIndexChanged+=(_,_)=>RefreshRows();
-        var find=Theme.Button("Tìm khách",true);
-        find.Width=115;
-        find.Click+=(_,_)=>RefreshRows();
-        var toolbar=Theme.Toolbar(search,statusFilter,find);
-        search.Margin=new Padding(0,5,14,0);
-        statusFilter.Margin=new Padding(0,5,14,0);
-
-        Body.Controls.Add(Theme.Vertical((summary,150),(Theme.ListPanel(grid,toolbar),-1)));
-
-        grid.CellClick+=(_,e)=>
+        khachApi = new KhachQuanLyKhachHang(phien);
+        bang.Name = "CustomerGrid";
+        tuKhoa.Name = "CustomerSearch";
+        tuKhoa.MaxLength = 150;
+        tuKhoa.Width = 320;
+        locTrangThai.Name = "CustomerStatusFilter";
+        locTrangThai.AccessibleName = "Lọc trạng thái khách hàng";
+        locTrangThai.Items.AddRange(["Tất cả trạng thái", "Hoạt động", "Đã khóa", "Chưa hoạt động"]);
+        locTrangThai.SelectedIndex = 0;
+        timKhach.Name = "TimKhachHang";
+        timKhach.Width = 120;
+        Theme.ActionColumn(bang, "Xem hồ sơ");
+        Theme.ActionColumn(bang, "Khóa / Mở");
+        Theme.PaintStatus(bang, 3);
+        bang.Columns[0].MinimumWidth = 200;
+        bang.Columns[1].MinimumWidth = 240;
+        bang.Columns[1].FillWeight = 150;
+        bang.Columns[2].AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+        bang.Columns[2].Width = 80;
+        bang.Columns[3].AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+        bang.Columns[3].Width = 125;
+        bang.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+        bang.DefaultCellStyle.Padding = new Padding(12, 10, 12, 10);
+        thongBao.Name = "ThongBaoKhachHang";
+        thongBao.Dock = DockStyle.Fill;
+        Body.Controls.Add(Theme.Vertical((Theme.Toolbar(tuKhoa, locTrangThai, timKhach), 82),
+            (thongBao, 52), (Theme.ListPanel(bang), -1)));
+        Load += async (_, _) => await TaiAsync();
+        timKhach.Click += async (_, _) => await TaiAsync();
+        tuKhoa.KeyDown += async (_, suKien) =>
         {
-            if(e.RowIndex<0||grid.Rows[e.RowIndex].Tag is not PersonSample person)return;
-            if(e.ColumnIndex==4){ShowProfile(person);return;}
-            if(e.ColumnIndex!=5)return;
-            if(!person.Active)
+            if (suKien.KeyCode == Keys.Enter)
             {
-                if(MessageBox.Show(this,"Mở lại tài khoản "+person.Name+"?","Xác nhận",MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes)
-                {
-                    person.Active=true;
-                    DesignData.Log("Mở tài khoản khách "+person.Name);
-                    RefreshRows();
-                }
+                suKien.SuppressKeyPress = true;
+                await TaiAsync();
+            }
+        };
+        locTrangThai.SelectedIndexChanged += (_, _) => HienThiDanhSach();
+        bang.CellClick += async (_, suKien) =>
+        {
+            if (dangXuLy || suKien.RowIndex < 0 || suKien.ColumnIndex < 4
+                || bang.Rows[suKien.RowIndex].Tag is not PhanHoiKhachHang khach)
+            {
                 return;
             }
-            using var dialog=new EditorDialog("Khóa tài khoản khách hàng",person.Name+" · Lịch sử đặt bánh được giữ nguyên.",
-                [new("reason","Lý do khóa","",true,null,true)],values=>
-                {
-                    person.Active=false;
-                    DesignData.Log("Khóa khách "+person.Name+": "+values["reason"]);
-                    RefreshRows();
-                    return null;
-                });
-            dialog.ShowDialog(this);
+
+            await MoHoSoAsync(khach.MaKhachHang, suKien.ColumnIndex == 5);
         };
-        RefreshRows();
     }
 
-    private void RefreshRows()
+    /// <summary>Tải danh sách theo từ khóa; lỗi xóa bảng cũ và cho phép thử lại.</summary>
+    internal async Task TaiAsync()
     {
-        RefreshSummary();
-        grid.Rows.Clear();
-        var query=search.Text.Trim();
-        foreach(var person in DesignData.Customers.Where(p=>
-            (p.Name+p.Phone+p.Email).Contains(query,StringComparison.OrdinalIgnoreCase)
-            &&(statusFilter.SelectedIndex==0||statusFilter.SelectedIndex==1&&p.Active||statusFilter.SelectedIndex==2&&!p.Active)))
+        if (dangXuLy || IsDisposed) return;
+        dangXuLy = true;
+        timKhach.Enabled = false;
+        cacKhach.Clear();
+        bang.Rows.Clear();
+        thongBao.Text = "Đang tải khách hàng…";
+        try
         {
-            var email=string.IsNullOrEmpty(person.Email)?"Chưa có email":person.Email;
-            int row=grid.Rows.Add(person.Name,person.Phone+Environment.NewLine+email,
-                DesignData.Orders.Count(o=>o.Customer==person.Name),person.Active?"Hoạt động":"Đã khóa");
-            grid.Rows[row].Tag=person;
-            grid.Rows[row].Cells[0].Style.Font=Theme.Bold;
-            grid.Rows[row].Cells[0].ToolTipText=person.Name;
-            grid.Rows[row].Cells[1].ToolTipText=person.Phone+Environment.NewLine+email;
+            var ketQua = await khachApi.TimKiemAsync(tuKhoa.Text.Trim(), huy.Token);
+            if (huy.IsCancellationRequested) return;
+            cacKhach = ketQua;
+            HienThiDanhSach();
         }
-        grid.ClearSelection();
+        catch (Exception loi) when (loi is HttpRequestException or UnauthorizedAccessException or OperationCanceledException or InvalidOperationException)
+        {
+            if (!huy.IsCancellationRequested)
+            {
+                thongBao.Text = loi is OperationCanceledException ? "Yêu cầu quá hạn. Bấm Tìm khách để thử lại."
+                    : loi.Message + " Bấm Tìm khách để thử lại.";
+            }
+        }
+        finally
+        {
+            dangXuLy = false;
+            if (!IsDisposed) timKhach.Enabled = true;
+        }
     }
 
-    private void RefreshSummary()
+    /// <summary>Lọc trạng thái trên kết quả thật đã tải, không phát sinh thay đổi dữ liệu.</summary>
+    private void HienThiDanhSach()
     {
-        foreach(Control control in summary.Controls.Cast<Control>().ToArray())
+        bang.Rows.Clear();
+        foreach (var khach in cacKhach)
         {
-            summary.Controls.Remove(control);
-            control.Dispose();
+            string trangThai = TenTrangThai(khach);
+            if (locTrangThai.SelectedIndex > 0 && trangThai != locTrangThai.Text) continue;
+            string lienHe = khach.SoDienThoai + Environment.NewLine + (khach.Email ?? "Chưa có email");
+            int viTri = bang.Rows.Add(khach.HoTen + Environment.NewLine + "KH" + khach.MaKhachHang,
+                lienHe, khach.SoDon, trangThai);
+            bang.Rows[viTri].Tag = khach;
+            bang.Rows[viTri].Cells[0].ToolTipText = khach.HoTen;
+            bang.Rows[viTri].Cells[1].ToolTipText = lienHe;
         }
-        var stats=Theme.Stats(
-            ("Khách hàng",DesignData.Customers.Count.ToString(),"Hồ sơ được lưu tại cửa hàng"),
-            ("Đang hoạt động",DesignData.Customers.Count(p=>p.Active).ToString(),"Tài khoản có thể sử dụng"),
-            ("Đã khóa",DesignData.Customers.Count(p=>!p.Active).ToString(),"Lịch sử mua hàng được giữ lại"));
-        stats.Dock=DockStyle.Fill;
-        summary.Controls.Add(stats);
+        bang.ClearSelection();
+        thongBao.Text = bang.Rows.Count == 0 ? "Không tìm thấy khách hàng phù hợp."
+            : $"{bang.Rows.Count} khách hàng phù hợp · Dữ liệu từ BackEnd API";
     }
-    private void ShowProfile(PersonSample person)
+
+    /// <summary>Phân biệt tài khoản hoạt động, khóa và chưa hoạt động.</summary>
+    private static string TenTrangThai(PhanHoiKhachHang khach)
     {
-        using var dialog=new Form
+        if (khach.TrangThaiTaiKhoan == "ACTIVE" && khach.TrangThaiHoSo == "NORMAL") return "Hoạt động";
+        return khach.TrangThaiTaiKhoan == "INACTIVE" ? "Chưa hoạt động" : "Đã khóa";
+    }
+
+    /// <summary>Đọc lại hồ sơ trước khi xem hoặc xác nhận khóa/mở; đóng hộp thoại thì tải lại.</summary>
+    internal async Task MoHoSoAsync(int maKhachHang, bool doiTrangThai)
+    {
+        if (dangXuLy) return;
+        dangXuLy = true;
+        timKhach.Enabled = false;
+        try
         {
-            Text="Hồ sơ khách hàng",StartPosition=FormStartPosition.CenterParent,
-            Size=new Size(830,540),MinimumSize=new Size(750,480),Font=Theme.Body,
-            BackColor=Color.White,Padding=new Padding(24),MinimizeBox=false,MaximizeBox=false
-        };
-        var title=Theme.Label(person.Name+"\n"+person.Phone+" · "+(string.IsNullOrEmpty(person.Email)?"Chưa có email":person.Email),13,Theme.Ink,true);
-        title.Dock=DockStyle.Top;
-        title.Height=90;
-        var history=Theme.Grid("Mã đơn","Ngày đặt","Tổng COD","Trạng thái");
-        foreach(var o in DesignData.Orders.Where(o=>o.Customer==person.Name))
-            history.Rows.Add(o.Code,o.CreatedAt.ToString("dd/MM/yyyy"),DesignData.Money(o.Amount),o.Status);
-        dialog.Controls.Add(history);
-        dialog.Controls.Add(title);
-        dialog.ShowDialog(this);
+            var hoSo = await khachApi.XemHoSoAsync(maKhachHang, huy.Token);
+            if (huy.IsCancellationRequested) return;
+            using Form hopThoai = doiTrangThai ? new FrmKhoaMoKhachHang(khachApi, hoSo.KhachHang) : new FrmHoSoKhachHang(hoSo);
+            hopThoai.ShowDialog(this);
+        }
+        catch (Exception loi) when (loi is HttpRequestException or UnauthorizedAccessException or OperationCanceledException or InvalidOperationException)
+        {
+            if (!huy.IsCancellationRequested) thongBao.Text = loi is OperationCanceledException ? "Yêu cầu quá hạn. Vui lòng thử lại." : loi.Message;
+        }
+        finally
+        {
+            dangXuLy = false;
+            if (!IsDisposed) timKhach.Enabled = true;
+        }
+
+        if (doiTrangThai && !huy.IsCancellationRequested) await TaiAsync();
+    }
+
+    /// <summary>Hủy yêu cầu khi rời màn hình để phản hồi cũ không cập nhật trang mới.</summary>
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing && !daGiaiPhong)
+        {
+            daGiaiPhong = true;
+            huy.Cancel();
+            khachApi.Dispose();
+            huy.Dispose();
+        }
+        base.Dispose(disposing);
     }
 }

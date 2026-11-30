@@ -3,6 +3,9 @@ namespace LoViSong.Domain;
 /// <summary>Hợp đồng kho hồ sơ của nhóm khách hàng, được các UC sử dụng lại.</summary>
 public interface IKhoKhachHang
 {
+    /// <summary>Tìm theo mã, tên hoặc điện thoại, gồm cả hồ sơ bị khóa.</summary>
+    List<KhachHang> TimKiem(string tuKhoa);
+
     /// <summary>Kiểm tra điện thoại hoặc email đã nhập có trùng khách hiện có.</summary>
     bool KiemTraTrungLienHe(string? email, string soDienThoai);
 

@@ -30,6 +30,25 @@ public class LichSuDon
         return khoLichSu.LayTheoDon(maDonHang);
     }
 
+    /// <summary>UC-13.5: phần bổ sung đã duyệt, ghi hướng xử lý khi vẫn giao thất bại.</summary>
+    public void GhiHuongXuLy(int maDonHang, int maNguoiThucHien, string ghiChu)
+    {
+        if (maDonHang <= 0 || maNguoiThucHien <= 0 || string.IsNullOrWhiteSpace(ghiChu) || ghiChu.Length > 255)
+        {
+            throw new ArgumentException("Hướng xử lý phải có nội dung, tối đa 255 ký tự.");
+        }
+
+        khoLichSu.GhiChuyenTrangThai(new LichSuDon(khoLichSu)
+        {
+            MaDonHang = maDonHang,
+            TrangThaiTu = "GIAO_THAT_BAI",
+            TrangThaiDen = "GIAO_THAT_BAI",
+            ThoiDiemChuyen = DateTime.UtcNow,
+            MaNguoiThucHien = maNguoiThucHien,
+            GhiChu = ghiChu.Trim()
+        });
+    }
+
     /// <summary>Ghi lịch sử với tài khoản thực hiện; BLL chịu trách nhiệm kiểm tra quyền chuyển trạng thái.</summary>
     public void GhiChuyenTrangThai(int maDonHang, string trangThaiTu, string trangThaiDen,
         int? maNguoiThucHien, string ghiChu)

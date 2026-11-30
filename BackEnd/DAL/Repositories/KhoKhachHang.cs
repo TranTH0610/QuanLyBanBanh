@@ -17,6 +17,41 @@ public sealed class KhoKhachHang : IKhoKhachHang
         _giaoDich = giaoDich;
     }
 
+    /// <summary>UC-14: tìm cả hồ sơ NORMAL/BLOCKED; dùng kết nối và khóa hiện tại khi Admin thay trạng thái.</summary>
+    public List<KhachHang> TimKiem(string tuKhoa)
+    {
+        string khoa = _giaoDich.DangThucHien ? " WITH (UPDLOCK,HOLDLOCK)" : "";
+        string sql = """
+            SELECT k.khach_hang_id,k.tai_khoan_id,k.ho_ten,k.so_dien_thoai,k.email,k.trang_thai
+            FROM dbo.KHACH_HANG k
+            """ + khoa + " " + """
+            WHERE @tu=N'' OR @tu=CONVERT(NVARCHAR(20),k.khach_hang_id)
+                OR @tu=CONCAT(N'KH',k.khach_hang_id)
+                OR CHARINDEX(@tu,k.ho_ten)>0 OR CHARINDEX(@tu,k.so_dien_thoai)>0
+            ORDER BY k.ho_ten,k.khach_hang_id;
+            """;
+        using SqlConnection? ketNoi = _giaoDich.DangThucHien ? null : _boTaoKetNoi.CreateConnection();
+        ketNoi?.Open();
+        using SqlCommand lenh = _giaoDich.DangThucHien ? _giaoDich.TaoLenhGhi(sql) : new SqlCommand(sql, ketNoi);
+        lenh.Parameters.Add("@tu", SqlDbType.NVarChar, 150).Value = tuKhoa;
+        using SqlDataReader dong = lenh.ExecuteReader();
+        List<KhachHang> ketQua = new();
+        while (dong.Read())
+        {
+            ketQua.Add(new KhachHang(this)
+            {
+                MaKhachHang = dong.GetInt32(0),
+                MaTaiKhoan = dong.GetInt32(1),
+                HoTen = dong.GetString(2),
+                SoDienThoai = dong.GetString(3),
+                Email = dong.IsDBNull(4) ? null : dong.GetString(4),
+                TrangThai = dong.GetString(5)
+            });
+        }
+
+        return ketQua;
+    }
+
     /// <summary>Kiểm tra liên hệ; email không nhập không được xem là trùng nhau.</summary>
     public bool KiemTraTrungLienHe(string? email, string soDienThoai)
     {

@@ -29,7 +29,7 @@ internal sealed class FrmQuanLy : Form
         var menu=new[]{("overview","Tổng quan"),("cakes","Quản lý bánh"),("stock","Tồn bánh"),("staff","Quản lý nhân viên"),("customers","Quản lý khách hàng"),("cod","Đối soát COD"),("reports","Báo cáo thống kê")};
         foreach(var (key,label) in menu){var b=new NavButton(label,key){Size=new Size(214,46),Margin=new Padding(0,0,0,7)};b.Click+=(_,_)=>ShowPage(key);navigation[key]=b;nav.Controls.Add(b);}
         var footer = Theme.Label(
-            "LÒ VI SÓNG\n\nUC-10, UC-11 dùng dữ liệu API.\nCác mục khác là giao diện mẫu.",
+            "LÒ VI SÓNG\n\nUC-10–UC-12 dùng dữ liệu API.\nCác mục khác là giao diện mẫu.",
             8.5f, Theme.Muted);
         footer.Dock = DockStyle.Bottom;
         footer.Height = 115;
@@ -55,7 +55,7 @@ internal sealed class FrmQuanLy : Form
 
     public void ShowPage(string key)
     {
-        UserControl page=key switch { "cakes"=>new UcQuanLyBanh(),"stock"=>new UcTonBanh(),"staff"=>new UcNhanVien(phienHienTai),"customers"=>new UcKhachHang(),"cod"=>new UcDoiSoat(phienHienTai),"reports"=>new UcBaoCao(),_=>new UcTongQuan() };
+        UserControl page=key switch { "cakes"=>new UcQuanLyBanh(phienHienTai),"stock"=>new UcTonBanh(phienHienTai),"staff"=>new UcNhanVien(phienHienTai),"customers"=>new UcKhachHang(phienHienTai),"cod"=>new UcDoiSoat(phienHienTai),"reports"=>new UcBaoCao(phienHienTai),_=>new UcTongQuan() };
         content.SuspendLayout();foreach(Control old in content.Controls.Cast<Control>().ToArray()){content.Controls.Remove(old);old.Dispose();}page.Dock=DockStyle.Fill;content.Controls.Add(page);content.ResumeLayout();
         foreach(var (id,button) in navigation){button.Selected=id==key;button.Invalidate();}
         breadcrumb.Text="Quản lý cửa hàng  /  "+(navigation.TryGetValue(key,out var selected)?selected.Text:"Tổng quan");

@@ -28,6 +28,19 @@ public class PhieuThuCOD
         return khoPhieuThu.LayTheoKhoangNgay(tuNgay, denNgay);
     }
 
+    /// <summary>UC-12.2: cộng COD hợp lệ theo ngày thu; kho đã loại phiếu trùng cùng đơn.</summary>
+    public decimal TongDoanhThuThucThu(DateTime tuNgay, DateTime denNgay)
+    {
+        List<PhieuThuCOD> cacPhieu = LayTheoKhoangNgay(tuNgay, denNgay);
+        decimal tongTien = 0;
+        foreach (PhieuThuCOD phieu in cacPhieu)
+        {
+            tongTien += phieu.SoTienThu;
+        }
+
+        return tongTien;
+    }
+
     /// <summary>Đọc phiếu thu hợp lệ theo mã; BLL kiểm tra quyền nhân viên hoặc Admin.</summary>
     public PhieuThuCOD? TimTheoMa(int maPhieuThu)
     {

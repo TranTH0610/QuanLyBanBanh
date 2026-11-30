@@ -5,6 +5,47 @@ namespace LoViSong.KiemThu.UC07_GioHang;
 /// <summary>Kho thử chỉ chép dữ liệu; cố ý không kiểm tra tồn/cộng số lượng để kiểm chứng hành vi Domain.</summary>
 internal sealed class KhoGioGiaLap : IKhoGioHang, IKhoMucGioHang, IKhoBanh, IKhoDanhMucBanh, IKhoTonBanh
 {
+    /// <summary>Kho giỏ không tham gia UC-15; chặn gọi nhầm thao tác quản lý.</summary>
+    public void KhoiTaoTon(int maBanh, int soLuongBanDau)
+    {
+        throw new NotSupportedException("Giỏ hàng không khởi tạo tồn.");
+    }
+
+    /// <summary>Kho giỏ không đọc danh sách quản trị.</summary>
+    public List<Banh> LayQuanLy(string tuKhoa)
+    {
+        throw new NotSupportedException("Giỏ hàng không quản lý bánh.");
+    }
+
+    /// <summary>Kho giỏ không kiểm tra tên khi tạo bánh.</summary>
+    public bool KiemTraTrungTen(string tenBanh)
+    {
+        throw new NotSupportedException("Giỏ hàng không tạo bánh.");
+    }
+
+    /// <summary>Kho giỏ không tạo sản phẩm.</summary>
+    public int TaoBanh(Banh banh)
+    {
+        throw new NotSupportedException("Giỏ hàng không tạo bánh.");
+    }
+
+    /// <summary>Kho giỏ không sửa thông tin kinh doanh.</summary>
+    public void CapNhatThongTin(Banh banh)
+    {
+        throw new NotSupportedException("Giỏ hàng không sửa bánh.");
+    }
+
+    /// <summary>Kho giỏ không đổi trạng thái bán.</summary>
+    public void DoiTrangThaiBan(int maBanh, string trangThaiMoi)
+    {
+        throw new NotSupportedException("Giỏ hàng không đổi trạng thái bánh.");
+    }
+    /// <summary>Giỏ hàng không điều chỉnh tồn vật lý.</summary>
+    public bool DieuChinhTon(int maBanh, int soLuongThayDoi)
+    {
+        throw new NotSupportedException("Giỏ hàng không điều chỉnh tồn.");
+    }
+
     /// <summary>Giỏ không chốt bán; chỉ xử lý giao thành công mới được chốt.</summary>
     public void ChotSoLuongBan(int maBanh, int soLuong)
     {

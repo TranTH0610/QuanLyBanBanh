@@ -17,6 +17,75 @@ public sealed class KhoDonHang : IKhoDonHang
         giaoDich = giaoDichDuLieu;
     }
 
+    /// <summary>Giữ khóa đơn trước đọc/ghi, cùng thứ tự với hủy và kết quả giao.</summary>
+    public void KhoaXuLyDon(int maDonHang)
+    {
+        using var lenh = giaoDich.TaoLenhGhi("SELECT don_hang_id FROM dbo.DON_HANG WITH (UPDLOCK,HOLDLOCK) WHERE don_hang_id=@don;");
+        lenh.Parameters.Add("@don", SqlDbType.Int).Value = maDonHang;
+        if (lenh.ExecuteScalar() is null)
+        {
+            throw new KeyNotFoundException("Không tìm thấy đơn hàng.");
+        }
+    }
+
+    /// <summary>Kiểm tra cả phiếu trên những lần giao cũ, không chỉ lần cuối.</summary>
+    public bool DaCoThuCOD(int maDonHang)
+    {
+        const string sql = "SELECT COUNT(*) FROM dbo.PHIEU_THU_COD p JOIN dbo.LAN_GIAO l ON l.lan_giao_id=p.lan_giao_id WHERE l.don_hang_id=@don;";
+        using SqlConnection? ketNoi = giaoDich.DangThucHien ? null : boKetNoi.CreateConnection();
+        ketNoi?.Open();
+        using var lenh = giaoDich.DangThucHien ? giaoDich.TaoLenhGhi(sql) : new SqlCommand(sql, ketNoi);
+        lenh.Parameters.Add("@don", SqlDbType.Int).Value = maDonHang;
+        return (int)lenh.ExecuteScalar()! > 0;
+    }
+
+    /// <summary>UC-13: chuyển có điều kiện; chỉ bàn giao sau khi tạo lần giao mới nhất.</summary>
+    public bool ChuyenTrangThai(int maDonHang, string trangThaiTu, string trangThaiDen)
+    {
+        using var lenh = giaoDich.TaoLenhGhi("""
+            UPDATE d SET trang_thai_don=@den FROM dbo.DON_HANG d
+            WHERE d.don_hang_id=@don AND d.trang_thai_don=@tu
+                AND ((@tu=N'CHO_XAC_NHAN' AND @den IN (N'DA_XAC_NHAN',N'TU_CHOI'))
+                    OR (@tu=N'DA_XAC_NHAN' AND @den=N'DANG_LAM')
+                    OR (@tu IN (N'DANG_LAM',N'GIAO_THAT_BAI') AND @den=N'DANG_GIAO')
+                    OR (@tu=N'GIAO_THAT_BAI' AND @den=N'DA_HUY'))
+                AND NOT EXISTS (SELECT 1 FROM dbo.PHIEU_THU_COD p JOIN dbo.LAN_GIAO l ON l.lan_giao_id=p.lan_giao_id
+                    WHERE l.don_hang_id=d.don_hang_id)
+                AND (@den<>N'DANG_GIAO' OR EXISTS (SELECT 1 FROM dbo.LAN_GIAO l WHERE l.don_hang_id=d.don_hang_id
+                    AND l.ket_qua_lan_giao=N'DANG_GIAO' AND NOT EXISTS (SELECT 1 FROM dbo.LAN_GIAO moi
+                        WHERE moi.don_hang_id=d.don_hang_id AND moi.lan_thu>l.lan_thu)));
+            """);
+        lenh.Parameters.Add("@don", SqlDbType.Int).Value = maDonHang;
+        lenh.Parameters.Add("@tu", SqlDbType.NVarChar, 20).Value = trangThaiTu;
+        lenh.Parameters.Add("@den", SqlDbType.NVarChar, 20).Value = trangThaiDen;
+        return lenh.ExecuteNonQuery() == 1;
+    }
+
+    /// <summary>UC-12: lọc theo ngày tạo đơn và trạng thái bằng tham số SQL.</summary>
+    public List<DonHang> LocTheoThoiGian(DateTime tuNgay, DateTime denNgay, string trangThai)
+    {
+        using SqlConnection ketNoi = boKetNoi.CreateConnection();
+        ketNoi.Open();
+        using SqlCommand lenh = new("""
+            SELECT don_hang_id,ma_don,khach_hang_id,trang_thai_don,nguoi_nhan,so_dien_thoai_nhan,
+                dia_chi_giao_snapshot,ghi_chu,phi_giao_hang,tong_cod,created_at
+            FROM dbo.DON_HANG WHERE created_at>=@tu AND created_at<=@den
+                AND (@trang_thai=N'' OR trang_thai_don=@trang_thai)
+            ORDER BY created_at,don_hang_id;
+            """, ketNoi);
+        lenh.Parameters.Add("@tu", SqlDbType.DateTime2).Value = tuNgay;
+        lenh.Parameters.Add("@den", SqlDbType.DateTime2).Value = denNgay;
+        lenh.Parameters.Add("@trang_thai", SqlDbType.NVarChar, 20).Value = trangThai;
+        using SqlDataReader dong = lenh.ExecuteReader();
+        List<DonHang> ketQua = new();
+        while (dong.Read())
+        {
+            ketQua.Add(DocDon(dong));
+        }
+
+        return ketQua;
+    }
+
     /// <summary>Đọc đúng kết nối transaction nếu đơn đã được khóa bởi thao tác giao hàng.</summary>
     public DonHang? TimTheoMaId(int maDonHang)
     {

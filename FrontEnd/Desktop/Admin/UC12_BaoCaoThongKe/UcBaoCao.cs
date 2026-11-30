@@ -1,130 +1,206 @@
+using System.Globalization;
+using LoViSong.Contracts.Responses.Admin.UC12_BaoCaoThongKe;
+using LoViSong.Contracts.Responses.DungChung.UC01_DangNhap;
+using LoViSong.Desktop.ApiClients.Admin.UC12_BaoCaoThongKe;
 using LoViSong.Desktop.DungChung;
 
 namespace LoViSong.Desktop.Admin.UC12_BaoCaoThongKe;
 
+/// <summary>UC-12: báo cáo chỉ đọc bằng dữ liệu thật, giữ giao diện native Windows Forms.</summary>
 internal sealed class UcBaoCao : DesignPage
 {
-    private readonly DateTimePicker from=new() { Name="ReportFrom",Format=DateTimePickerFormat.Custom,CustomFormat="dd/MM/yyyy",Width=155,Value=DateTime.Today.AddDays(-6),AccessibleName="Từ ngày" };
-    private readonly DateTimePicker to=new() { Name="ReportTo",Format=DateTimePickerFormat.Custom,CustomFormat="dd/MM/yyyy",Width=155,Value=DateTime.Today,AccessibleName="Đến ngày" };
-    private readonly Panel report=new() { Dock=DockStyle.Fill };
-
-    public UcBaoCao() : base("Báo cáo kinh doanh", "Theo dõi đơn hàng, tiền COD thực thu và những chiếc bánh bán chạy.")
+    private readonly KhachBaoCao khach;
+    private readonly CancellationTokenSource huy = new();
+    private readonly DateTimePicker tuNgay = new()
     {
-        var filters=new FlowLayoutPanel
-        {
-            Dock=DockStyle.Fill,WrapContents=false,BackColor=Theme.Background,
-            Padding=Padding.Empty,Margin=Padding.Empty
-        };
-        filters.Controls.Add(DateField("Từ ngày",from));
-        filters.Controls.Add(DateField("Đến ngày",to));
-        var view=Theme.Button("Xem báo cáo");
-        view.Name="ApplyReportFilter";
-        view.Margin=new Padding(8,20,0,0);
-        view.Click+=(_,_)=>RefreshReport();
-        filters.Controls.Add(view);
-        Body.Controls.Add(Theme.Vertical((filters,82),(report,-1)));
-        RefreshReport();
+        Name = "ReportFrom", Format = DateTimePickerFormat.Custom, CustomFormat = "dd/MM/yyyy",
+        Value = DateTime.Today.AddDays(-6), AccessibleName = "Từ ngày"
+    };
+    private readonly DateTimePicker denNgay = new()
+    {
+        Name = "ReportTo", Format = DateTimePickerFormat.Custom, CustomFormat = "dd/MM/yyyy",
+        Value = DateTime.Today, AccessibleName = "Đến ngày"
+    };
+    private readonly Button xem = Theme.Button("Xem báo cáo");
+    private readonly Label thongBao = Theme.Label("", 9, Theme.Muted);
+    private readonly Panel noiDung = new() { Dock = DockStyle.Fill };
+
+    /// <summary>Nhận phiên Admin và tải dữ liệu khi trang được mở.</summary>
+    public UcBaoCao(PhanHoiDangNhap? phien = null)
+        : base("Báo cáo kinh doanh", "Số đơn theo ngày tạo · Doanh thu và bánh bán theo ngày thu đủ COD.")
+    {
+        khach = new KhachBaoCao(phien);
+        FlowLayoutPanel boLoc = new() { Dock = DockStyle.Fill, WrapContents = false };
+        boLoc.Controls.Add(TruongNgay("Từ ngày", tuNgay));
+        boLoc.Controls.Add(TruongNgay("Đến ngày", denNgay));
+        xem.Name = "ApplyReportFilter";
+        xem.Margin = new Padding(8, 23, 0, 0);
+        boLoc.Controls.Add(xem);
+        thongBao.Name = "ThongBaoBaoCao";
+        thongBao.Dock = DockStyle.Fill;
+        Body.Controls.Add(Theme.Vertical((boLoc, 90), (thongBao, 50), (noiDung, -1)));
+        xem.Click += async (_, _) => await TaiAsync();
+        Load += async (_, _) => await TaiAsync();
     }
 
-    private static Panel DateField(string text,DateTimePicker picker)
+    /// <summary>Kiểm tra khoảng ngày, tải thật và xóa số liệu cũ nếu yêu cầu thất bại.</summary>
+    internal async Task TaiAsync()
     {
-        var field=new Panel { Size=new Size(175,58),Margin=new Padding(0,0,16,0) };
-        var label=Theme.Label(text,9,Theme.Muted);
-        label.SetBounds(0,0,175,20);
-        picker.SetBounds(0,23,175,30);
-        field.Controls.Add(label);
-        field.Controls.Add(picker);
-        return field;
-    }
-
-    private void RefreshReport()
-    {
-        if(from.Value.Date>to.Value.Date)
+        if (!xem.Enabled)
         {
-            MessageBox.Show(this,"Ngày bắt đầu không được sau ngày kết thúc.","Khoảng ngày chưa hợp lệ",MessageBoxButtons.OK,MessageBoxIcon.Warning);
             return;
         }
-        foreach(Control control in report.Controls.Cast<Control>().ToArray())
+
+        XoaNoiDung();
+        if (tuNgay.Value.Date > denNgay.Value.Date)
         {
-            report.Controls.Remove(control);
+            thongBao.Text = "Ngày bắt đầu không được sau ngày kết thúc.";
+            return;
+        }
+
+        xem.Enabled = false;
+        tuNgay.Enabled = false;
+        denNgay.Enabled = false;
+        thongBao.Text = "Đang tải báo cáo…";
+        try
+        {
+            PhanHoiBaoCao ketQua = await khach.XemAsync(tuNgay.Value, denNgay.Value, huy.Token);
+            HienThi(ketQua);
+            thongBao.Text = "Dữ liệu từ " + tuNgay.Value.ToString("dd/MM/yyyy") + " đến " + denNgay.Value.ToString("dd/MM/yyyy");
+        }
+        catch (OperationCanceledException) when (huy.IsCancellationRequested) { }
+        catch (Exception loi)
+        {
+            thongBao.Text = loi is OperationCanceledException ? "Kết nối quá hạn. Bấm Xem báo cáo để thử lại." : loi.Message;
+        }
+        finally
+        {
+            if (!IsDisposed)
+            {
+                xem.Enabled = true;
+                tuNgay.Enabled = true;
+                denNgay.Enabled = true;
+            }
+        }
+    }
+
+    /// <summary>Hiển thị số tổng, đủ tám trạng thái và bảng xếp hạng.</summary>
+    private void HienThi(PhanHoiBaoCao ketQua)
+    {
+        var tongHop = Theme.Stats(
+            ("Doanh thu thực thu", Tien(ketQua.DoanhThuThucThu), "Theo thời điểm thu đủ COD"),
+            ("Đơn tạo trong kỳ", ketQua.TongDonTaoTrongKy.ToString(), "Theo ngày tạo đơn"),
+            ("Đơn đã thu COD", ketQua.SoDonDaThuCOD.ToString(), "Mỗi đơn được tính một lần"),
+            ("Bánh đã bán", ketQua.TongSoBanhDaBan.ToString(), "Theo ngày thu đủ COD"));
+        var trangThai = Theme.Grid("Trạng thái", "Số đơn");
+        trangThai.Name = "OrderStatusGrid";
+        trangThai.DefaultCellStyle.WrapMode = DataGridViewTriState.False;
+        trangThai.Columns[1].Width = 80;
+        trangThai.Columns[1].AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+        foreach (var muc in ketQua.DonTheoTrangThai)
+        {
+            trangThai.Rows.Add(NhanTrangThai(muc.Key), muc.Value);
+        }
+        trangThai.ClearSelection();
+        trangThai.SizeChanged += (_, _) => CanHangTrangThai(trangThai);
+
+        var banChay = Theme.Grid("Bánh", "Đã bán", "Doanh số bánh");
+        banChay.Name = "BestSellerGrid";
+        banChay.Columns[0].MinimumWidth = 150;
+        banChay.Columns[1].MinimumWidth = 70;
+        banChay.Columns[2].MinimumWidth = 140;
+        banChay.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+        foreach (var banh in ketQua.BanhBanChay)
+        {
+            int viTri = banChay.Rows.Add(banh.TenBanh, banh.SoLuongDaBan, Tien(banh.DoanhSoBanh));
+            banChay.Rows[viTri].Cells[0].ToolTipText = banh.TenBanh;
+        }
+        banChay.ClearSelection();
+        var haiBang = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
+        haiBang.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 43));
+        haiBang.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 57));
+        var cotTrai = TheBaoCao("Đơn hàng theo trạng thái", trangThai);
+        var cotPhai = TheBaoCao(ketQua.BanhBanChay.Count == 0 ? "Chưa có dữ liệu bánh bán" : "Bánh bán chạy", banChay);
+        cotTrai.Margin = new Padding(0, 0, 8, 0);
+        cotPhai.Margin = new Padding(8, 0, 0, 0);
+        haiBang.Controls.Add(cotTrai, 0, 0);
+        haiBang.Controls.Add(cotPhai, 1, 0);
+        noiDung.Controls.Add(Theme.Vertical((tongHop, 150), (haiBang, -1)));
+    }
+
+    /// <summary>Định dạng tiền có phần lẻ để không mất độ chính xác doanh thu.</summary>
+    private static string Tien(decimal soTien)
+    {
+        return soTien.ToString("N2", CultureInfo.GetCultureInfo("vi-VN")) + " ₫";
+    }
+
+    /// <summary>Đổi mã trạng thái đơn sang nhãn tiếng Việt.</summary>
+    private static string NhanTrangThai(string trangThai)
+    {
+        return trangThai switch
+        {
+            "CHO_XAC_NHAN" => "Chờ xác nhận", "DA_XAC_NHAN" => "Đã xác nhận", "DANG_LAM" => "Đang chuẩn bị",
+            "DANG_GIAO" => "Đang giao", "GIAO_THAT_BAI" => "Giao thất bại", "HOAN_THANH" => "Hoàn thành",
+            "DA_HUY" => "Đã hủy", "TU_CHOI" => "Đã từ chối", _ => trangThai
+        };
+    }
+
+    /// <summary>Bố trí nhãn trên ô chọn ngày để không cắt chữ.</summary>
+    private static Panel TruongNgay(string nhan, DateTimePicker oNgay)
+    {
+        Panel truong = new() { Size = new Size(180, 60), Margin = new Padding(0, 0, 16, 0) };
+        Label tieuDe = Theme.Label(nhan, 9, Theme.Muted);
+        tieuDe.SetBounds(0, 0, 180, 20);
+        oNgay.SetBounds(0, 23, 175, 30);
+        truong.Controls.Add(tieuDe);
+        truong.Controls.Add(oNgay);
+        return truong;
+    }
+
+    /// <summary>Giữ tiêu đề và bảng trong thẻ trắng.</summary>
+    private static Control TheBaoCao(string tieuDe, DataGridView bang)
+    {
+        RoundedPanel the = new() { Dock = DockStyle.Fill, Padding = new Padding(16) };
+        Label nhan = Theme.Label(tieuDe, 11, Theme.Ink, true);
+        nhan.Dock = DockStyle.Top;
+        nhan.Height = 38;
+        the.Controls.Add(bang);
+        the.Controls.Add(nhan);
+        return the;
+    }
+
+    /// <summary>Co chiều cao tám trạng thái theo phần bảng còn trống.</summary>
+    private static void CanHangTrangThai(DataGridView bang)
+    {
+        if (bang.Rows.Count == 0)
+        {
+            return;
+        }
+        int chieuCao = Math.Clamp((bang.ClientSize.Height - bang.ColumnHeadersHeight - 3) / bang.Rows.Count, 28, 42);
+        foreach (DataGridViewRow hang in bang.Rows)
+        {
+            hang.Height = chieuCao;
+        }
+    }
+
+    /// <summary>Giải phóng các control của kết quả trước khi tải kỳ khác.</summary>
+    private void XoaNoiDung()
+    {
+        foreach (Control control in noiDung.Controls.Cast<Control>().ToArray())
+        {
+            noiDung.Controls.Remove(control);
             control.Dispose();
         }
-        var receipts=DesignData.Receipts.Where(r=>r.CollectedAt.Date>=from.Value.Date&&r.CollectedAt.Date<=to.Value.Date).ToList();
-        var orders=DesignData.Orders.Where(o=>o.CreatedAt.Date>=from.Value.Date&&o.CreatedAt.Date<=to.Value.Date).ToList();
-        var completed=DesignData.Orders.Where(o=>receipts.Any(r=>r.OrderCode==o.Code)).ToList();
-        var stats=Theme.Stats(
-            ("Doanh thu thực thu",DesignData.Money(receipts.Sum(r=>r.Amount)),"Theo thời điểm xác nhận thu tiền"),
-            ("Đơn tạo trong kỳ",orders.Count.ToString(),"Theo ngày tạo đơn"),
-            ("Đơn đã thu COD",receipts.Count.ToString(),"Hoàn thành và có phiếu thu"),
-            ("Bánh đã bán",completed.Sum(o=>o.Quantity).ToString(),"Không gồm đơn hủy hoặc thất bại"));
-        var split=new TableLayoutPanel { Dock=DockStyle.Fill,ColumnCount=2,RowCount=1 };
-        split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,48));
-        split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,52));
+    }
 
-        var status=Theme.Grid("Trạng thái","Số đơn");
-        status.Name="OrderStatusGrid";
-        status.ColumnHeadersHeight=36;
-        status.DefaultCellStyle.WrapMode=DataGridViewTriState.False;
-        status.DefaultCellStyle.Padding=new Padding(10,2,10,2);
-        status.Columns[1].AutoSizeMode=DataGridViewAutoSizeColumnMode.None;
-        status.Columns[1].Width=80;
-        status.Columns[1].DefaultCellStyle.Alignment=DataGridViewContentAlignment.MiddleRight;
-        status.ScrollBars=ScrollBars.Vertical;
-        foreach(var state in new[]{"Chờ xác nhận","Đã xác nhận","Đang chuẩn bị","Đang giao","Giao thất bại","Hoàn thành","Đã hủy","Đã từ chối"})
-            status.Rows.Add(state,orders.Count(o=>o.Status==state));
-        status.ClearSelection();
-        status.SizeChanged+=(_,_)=>FitStatusRows(status);
-
-        var rank=Theme.Grid("Bánh","Đã bán","Doanh số");
-        rank.Name="BestSellerGrid";
-        rank.ColumnHeadersHeight=36;
-        rank.ColumnHeadersDefaultCellStyle.WrapMode=DataGridViewTriState.False;
-        rank.Columns[0].MinimumWidth=150;
-        rank.Columns[1].AutoSizeMode=DataGridViewAutoSizeColumnMode.None;
-        rank.Columns[1].Width=90;
-        rank.Columns[1].DefaultCellStyle.Alignment=DataGridViewContentAlignment.MiddleCenter;
-        rank.Columns[2].AutoSizeMode=DataGridViewAutoSizeColumnMode.None;
-        rank.Columns[2].Width=145;
-        rank.Columns[2].DefaultCellStyle.Alignment=DataGridViewContentAlignment.MiddleRight;
-        rank.AutoSizeRowsMode=DataGridViewAutoSizeRowsMode.AllCells;
-        rank.RowTemplate.MinimumHeight=64;
-        foreach(var group in completed.GroupBy(o=>o.CakeId).OrderByDescending(g=>g.Sum(o=>o.Quantity)))
+    /// <summary>Hủy yêu cầu khi rời trang báo cáo.</summary>
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
         {
-            var cake=DesignData.Cakes.First(p=>p.Id==group.Key);
-            var row=rank.Rows.Add(cake.Name,group.Sum(o=>o.Quantity),DesignData.Money(group.Sum(o=>o.Amount-25000)));
-            rank.Rows[row].Cells[0].ToolTipText=cake.Name;
+            huy.Cancel();
+            khach.Dispose();
         }
-        rank.ClearSelection();
-
-        var left=ReportCard("Đơn hàng theo trạng thái",status);
-        left.Margin=new Padding(0,0,10,0);
-        var right=ReportCard("Bánh bán chạy",rank);
-        right.Margin=new Padding(10,0,0,0);
-        split.Controls.Add(left,0,0);
-        split.Controls.Add(right,1,0);
-        report.Controls.Add(Theme.Vertical((stats,150),(split,-1)));
-        FitStatusRows(status);
-    }
-
-    private static Control ReportCard(string title,DataGridView grid)
-    {
-        var card=new RoundedPanel { Dock=DockStyle.Fill,Padding=new Padding(16) };
-        var layout=new TableLayoutPanel { Dock=DockStyle.Fill,ColumnCount=1,RowCount=2,BackColor=Color.White };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute,38));
-        layout.RowStyles.Add(new RowStyle(SizeType.Percent,100));
-        var heading=Theme.Label(title,12,Theme.Ink,true);
-        heading.Dock=DockStyle.Fill;
-        layout.Controls.Add(heading,0,0);
-        layout.Controls.Add(grid,0,1);
-        card.Controls.Add(layout);
-        return card;
-    }
-
-    private static void FitStatusRows(DataGridView grid)
-    {
-        if(grid.Rows.Count==0||grid.ClientSize.Height<=grid.ColumnHeadersHeight)return;
-        int minimum=Math.Max(26,grid.Font.Height+8);
-        int height=Math.Clamp((grid.ClientSize.Height-grid.ColumnHeadersHeight-3)/grid.Rows.Count,minimum,42);
-        foreach(DataGridViewRow row in grid.Rows)row.Height=height;
+        base.Dispose(disposing);
     }
 }

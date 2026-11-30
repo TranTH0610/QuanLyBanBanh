@@ -7,6 +7,19 @@ namespace LoViSong.DAL.Repositories;
 /// <summary>Đọc/ghi phiếu thu với cùng transaction của lần giao, đơn và tồn.</summary>
 public sealed class KhoPhieuThuCOD : IKhoPhieuThuCOD
 {
+    // Dùng cùng điều kiện thu đủ cho danh sách COD và chi tiết thực bán.
+    // Chọn phiếu hợp lệ đầu tiên của mỗi đơn trước khi lọc kỳ để không đếm lại ở kỳ khác.
+    internal const string TruyVanPhieuHopLe = """
+        WITH PhieuHopLe AS (
+            SELECT p.phieu_thu_id,p.lan_giao_id,p.so_tien_thu,p.thoi_diem_thu,p.nguoi_giao_xac_nhan,d.don_hang_id,
+                ROW_NUMBER() OVER (PARTITION BY d.don_hang_id ORDER BY p.thoi_diem_thu,p.phieu_thu_id) AS thu_tu
+            FROM dbo.PHIEU_THU_COD p JOIN dbo.LAN_GIAO l ON l.lan_giao_id=p.lan_giao_id
+            JOIN dbo.DON_HANG d ON d.don_hang_id=l.don_hang_id
+            WHERE d.trang_thai_don=N'HOAN_THANH' AND l.ket_qua_lan_giao=N'THANH_CONG'
+                AND p.so_tien_thu=d.tong_cod AND p.nguoi_giao_xac_nhan=l.giao_hang_id
+        )
+        """;
+
     private readonly SqlConnectionFactory boKetNoi;
     private readonly GiaoDichDuLieu giaoDich;
 
@@ -22,13 +35,10 @@ public sealed class KhoPhieuThuCOD : IKhoPhieuThuCOD
     {
         using SqlConnection ketNoi = boKetNoi.CreateConnection();
         ketNoi.Open();
-        using SqlCommand lenh = new("""
-            SELECT p.phieu_thu_id,p.lan_giao_id,p.so_tien_thu,p.thoi_diem_thu,p.nguoi_giao_xac_nhan
-            FROM dbo.PHIEU_THU_COD p JOIN dbo.LAN_GIAO l ON l.lan_giao_id=p.lan_giao_id
-            JOIN dbo.DON_HANG d ON d.don_hang_id=l.don_hang_id
-            WHERE d.trang_thai_don=N'HOAN_THANH' AND l.ket_qua_lan_giao=N'THANH_CONG' AND p.so_tien_thu=d.tong_cod
-                AND p.thoi_diem_thu>=@tu AND p.thoi_diem_thu<=@den
-            ORDER BY p.thoi_diem_thu DESC,p.phieu_thu_id DESC;
+        using SqlCommand lenh = new(TruyVanPhieuHopLe + """
+            SELECT phieu_thu_id,lan_giao_id,so_tien_thu,thoi_diem_thu,nguoi_giao_xac_nhan
+            FROM PhieuHopLe WHERE thu_tu=1 AND thoi_diem_thu>=@tu AND thoi_diem_thu<=@den
+            ORDER BY thoi_diem_thu DESC,phieu_thu_id DESC;
             """, ketNoi);
         lenh.Parameters.Add("@tu", SqlDbType.DateTime2).Value = tuNgay;
         lenh.Parameters.Add("@den", SqlDbType.DateTime2).Value = denNgay;

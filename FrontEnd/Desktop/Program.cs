@@ -4,6 +4,9 @@ using LoViSong.Desktop.DungChung;
 using LoViSong.Desktop.KiemThu.UC01_DangNhap;
 using LoViSong.Desktop.KiemThu.UC10_DoiSoatCOD;
 using LoViSong.Desktop.KiemThu.UC11_QuanLyNhanVien;
+using LoViSong.Desktop.KiemThu.UC12_BaoCaoThongKe;
+using LoViSong.Desktop.KiemThu.UC14_QuanLyKhachHang;
+using LoViSong.Desktop.KiemThu.UC15_QuanLyBanh;
 
 namespace LoViSong.Desktop;
 
@@ -14,6 +17,21 @@ internal static class Program
     private static void Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
+        if (args.Length == 1 && args[0] == "--kiem-tra-banh")
+        {
+            KiemTraBanh.Chay();
+            return;
+        }
+        if (args.Length == 1 && args[0] == "--kiem-tra-khach-hang")
+        {
+            KiemTraKhachHang.Chay();
+            return;
+        }
+        if (args.Length == 1 && args[0] == "--kiem-tra-bao-cao")
+        {
+            KiemTraBaoCao.Chay();
+            return;
+        }
         if (args.Length == 1 && args[0] == "--kiem-tra-nhan-vien")
         {
             KiemTraNhanVien.Chay();
