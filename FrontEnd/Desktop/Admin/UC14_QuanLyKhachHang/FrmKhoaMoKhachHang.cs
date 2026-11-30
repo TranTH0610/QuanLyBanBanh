@@ -33,6 +33,7 @@ internal sealed class FrmKhoaMoKhachHang : Form
         MinimizeBox = false;
         BackColor = Color.White;
         Font = Theme.Body;
+        Load += (_, _) => Theme.DinhDangONhap(this);
         Padding = new Padding(24);
         var noiDung = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5 };
         foreach (int chieuCao in new[] { 68, 28, 82, 62, 45 })
@@ -54,6 +55,7 @@ internal sealed class FrmKhoaMoKhachHang : Form
         CancelButton = huyBo;
         var cacNut = Theme.Toolbar(xacNhan, huyBo);
         cacNut.Padding = Padding.Empty;
+        cacNut.BackColor = BackColor;
         noiDung.Controls.Add(ten, 0, 0);
         noiDung.Controls.Add(nhanLyDo, 0, 1);
         noiDung.Controls.Add(lyDo, 0, 2);

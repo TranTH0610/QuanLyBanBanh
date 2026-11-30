@@ -18,5 +18,5 @@ const server=http.createServer(async(req,res)=>{
   const body=await readFile(file);res.writeHead(200,{'Content-Type':types[ext],'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'});res.end(body);
  }catch{res.writeHead(404,{'Content-Type':'text/plain; charset=utf-8'});res.end('Không tìm thấy trang.')} 
 });
-server.listen(4173,'127.0.0.1',()=>console.log('LÒ VI SÓNG preview: http://127.0.0.1:4173/Web/\nDesktop design: http://127.0.0.1:4173/Desktop/\nPress Ctrl+C to stop.'));
+server.listen(4173,'127.0.0.1',()=>console.log('LÒ VI SÓNG preview: http://127.0.0.1:4173/Web/\nPress Ctrl+C to stop.'));
 server.on('error',e=>{console.error(e.code==='EADDRINUSE'?'Cổng 4173 đang được sử dụng. Hãy đóng bản preview cũ trước.':e.message);process.exitCode=1});

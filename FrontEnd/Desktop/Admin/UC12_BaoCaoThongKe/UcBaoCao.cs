@@ -34,11 +34,11 @@ internal sealed class UcBaoCao : DesignPage
         boLoc.Controls.Add(TruongNgay("Từ ngày", tuNgay));
         boLoc.Controls.Add(TruongNgay("Đến ngày", denNgay));
         xem.Name = "ApplyReportFilter";
-        xem.Margin = new Padding(8, 23, 0, 0);
+        xem.Margin = new Padding(8, 28, 0, 0);
         boLoc.Controls.Add(xem);
         thongBao.Name = "ThongBaoBaoCao";
         thongBao.Dock = DockStyle.Fill;
-        Body.Controls.Add(Theme.Vertical((boLoc, 90), (thongBao, 50), (noiDung, -1)));
+        Body.Controls.Add(Theme.Vertical((boLoc, 110), (thongBao, 50), (noiDung, -1)));
         xem.Click += async (_, _) => await TaiAsync();
         Load += async (_, _) => await TaiAsync();
     }
@@ -131,7 +131,7 @@ internal sealed class UcBaoCao : DesignPage
     /// <summary>Định dạng tiền có phần lẻ để không mất độ chính xác doanh thu.</summary>
     private static string Tien(decimal soTien)
     {
-        return soTien.ToString("N2", CultureInfo.GetCultureInfo("vi-VN")) + " ₫";
+        return Theme.Tien(soTien);
     }
 
     /// <summary>Đổi mã trạng thái đơn sang nhãn tiếng Việt.</summary>
@@ -148,12 +148,8 @@ internal sealed class UcBaoCao : DesignPage
     /// <summary>Bố trí nhãn trên ô chọn ngày để không cắt chữ.</summary>
     private static Panel TruongNgay(string nhan, DateTimePicker oNgay)
     {
-        Panel truong = new() { Size = new Size(180, 60), Margin = new Padding(0, 0, 16, 0) };
-        Label tieuDe = Theme.Label(nhan, 9, Theme.Muted);
-        tieuDe.SetBounds(0, 0, 180, 20);
-        oNgay.SetBounds(0, 23, 175, 30);
-        truong.Controls.Add(tieuDe);
-        truong.Controls.Add(oNgay);
+        Panel truong = Theme.TruongLoc(nhan, oNgay, 180);
+        truong.Margin = new Padding(0, 0, 16, 0);
         return truong;
     }
 

@@ -1,7 +1,7 @@
 import { hienThiKhungGiaoHang } from '../NguoiGiaoHang/UC09_KetQuaGiaoHang/GiaoDienKetQuaGiaoHang.js';
 import { taiTrangGiaoHang, moThaoTacGiaoHang, luuKetQuaGiaoHang, huyXuLyGiaoHang } from '../NguoiGiaoHang/UC09_KetQuaGiaoHang/XuLyKetQuaGiaoHang.js';
 import {
-    layVaiTroCuaTrang, layTrangTheoVaiTro, layManHinhMacDinh,
+    layVaiTroCuaTrang, layManHinhMacDinh,
     chuanHoaTrangTacNhan, ganTrangSauDangNhap
 } from './UC01_DangNhap/TrangTheoTacNhan.js';
 import { taiTrangTheoDoiDon, hoiHuyDon, xacNhanHuyDon, huyXuLyTheoDoiDon } from '../KhachHang/UC08_TheoDoiVaHuyDon/XuLyTheoDoiVaHuyDon.js';
@@ -11,7 +11,7 @@ import {
     themBanhThat, luuSoLuongGio, hoiXoaBanh, xacNhanXoaBanh
 } from '../KhachHang/UC07_GioHang/XuLyGioHang.js';
 import {state,save,reset,product,order,categories,audit,money,available,image,statuses} from './store.js';
-import {icon,brand,desktopURL,esc,modal,closeModal,toast,field,formError,history} from './components.js';
+import {icon,brand,esc,modal,closeModal,toast,field,formError,history} from './components.js';
 import * as customerViews from '../KhachHang/views.js';
 import { hienThiKhungTon } from '../NhanVien/UC15_QuanLyBanh/GiaoDienTraCuuTon.js';
 import { taiTrangTon, huyTraCuuTon } from '../NhanVien/UC15_QuanLyBanh/XuLyTraCuuTon.js';
@@ -36,35 +36,6 @@ function nav(hash){if(location.hash==='#'+hash)render();else location.hash=hash}
 function chuyenTrangSauDangNhap(manHinh) {
     ganTrangSauDangNhap(layPhienDangNhap().vaiTro, manHinh);
     xuLyDoiTrang();
-}
-/** Giữ nhãn dữ liệu mẫu và cung cấp thao tác kết thúc phiên cho mọi vai trò. */
-function demoBar() {
-    const phien = layPhienDangNhap();
-    const vaiTroTrang = layVaiTroCuaTrang();
-    const nhanThongTin = location.hash.startsWith('#staff/orders') ? 'LÒ VI SÓNG · XỬ LÝ ĐƠN HÀNG'
-        : location.hash.startsWith('#staff/stock') ? 'LÒ VI SÓNG · TRA CỨU TỒN BÁNH'
-        : location.hash.startsWith('#staff/customers') ? 'LÒ VI SÓNG · TRA CỨU KHÁCH HÀNG'
-        : location.hash.startsWith('#staff/cod') ? 'LÒ VI SÓNG · BÀN GIAO COD'
-        : vaiTroTrang === 'GIAO_HANG' ? 'LÒ VI SÓNG · KHÔNG GIAN GIAO HÀNG'
-        : 'NGHIỆP VỤ DÙNG DỮ LIỆU MẪU · ĐĂNG NHẬP QUA API';
-    const cacLienKet = [
-        ['KHACH_HANG', 'Khách hàng', 'home'],
-        ['NHAN_VIEN', 'Nhân viên', 'staff/orders'],
-        ['GIAO_HANG', 'Giao hàng', 'driver']
-    ].map(([vaiTro, nhan, manHinh]) => {
-        const duongDan = vaiTro === vaiTroTrang ? '#' + manHinh : layTrangTheoVaiTro(vaiTro) + '#' + manHinh;
-        return `<a href="${duongDan}" ${vaiTro === vaiTroTrang ? 'aria-current="page"' : ''}>${nhan}</a>`;
-    }).join('');
-    return `<div class="demo-bar">
-        <span>${nhanThongTin}</span>
-        <nav class="demo-links" aria-label="Chọn giao diện">
-            ${cacLienKet}
-            <a href="${desktopURL}">WinForms quản lý</a>
-        </nav>
-        ${phien
-            ? `<button class="demo-reset nut-ket-thuc-phien" data-action="customer-logout">Đăng xuất</button>`
-            : '<a class="demo-reset" href="#login">Đăng nhập</a>'}
-    </div>`;
 }
 /** Hiển thị tên từ phiên API; không dùng tên khách mẫu làm danh tính đăng nhập. */
 function header() {
@@ -117,7 +88,7 @@ function render(){
  if (route === 'login' && layVaiTroCuaTrang() !== 'KHACH_HANG') {
      const vaiTro = layVaiTroCuaTrang() === 'NHAN_VIEN' ? 'staff' : 'driver';
      returnRoute = layManHinhMacDinh();
-     app.innerHTML = demoBar() + `<main id="main" tabindex="-1">${customerViews.auth(false, vaiTro)}</main>`;
+     app.innerHTML = `<main id="main" tabindex="-1">${customerViews.auth(false, vaiTro)}</main>`;
      document.title = 'LÒ VI SÓNG — Đăng nhập ' + (vaiTro === 'staff' ? 'nhân viên' : 'giao hàng');
      return;
  }
@@ -125,7 +96,7 @@ function render(){
      const section = id || 'orders';
      content = section === 'stock' ? hienThiKhungTon() : section === 'customers' ? hienThiKhungKhachHang()
          : section === 'cod' ? hienThiKhungCOD() : hienThiKhungQuanLyDon();
-     app.innerHTML = demoBar() + content;
+     app.innerHTML = content;
      document.title = 'LÒ VI SÓNG — Nhân viên cửa hàng';
      if (section === 'cod') taiTrangCOD();
      if (section === 'customers') taiTrangKhachHang();
@@ -134,7 +105,7 @@ function render(){
      return;
  }
  if (route === 'driver') {
-     app.innerHTML = demoBar() + hienThiKhungGiaoHang(phien.tenDangNhap);
+     app.innerHTML = hienThiKhungGiaoHang(phien.tenDangNhap);
      document.title = 'LÒ VI SÓNG — Giao hàng';
      void taiTrangGiaoHang();
      return;
@@ -152,7 +123,7 @@ function render(){
  else if(route==='profile')content=customerViews.profile();
  else if(route==='login'||route==='register'){returnRoute=params.get('next')||returnRoute;content=customerViews.auth(route==='register',['staff','driver'].includes(params.get('role'))?params.get('role'):'customer')}
  else{route='home';content=customerViews.home()}
- app.innerHTML=demoBar()+header()+`<main id="main" tabindex="-1">${content}</main>`+footer();
+ app.innerHTML=header()+`<main id="main" tabindex="-1">${content}</main>`+footer();
  document.title='LÒ VI SÓNG — '+({home:'Một chút ngọt ngào',menu:'Menu bánh',cart:'Giỏ bánh',checkout:'Đặt bánh',orders:'Đơn hàng của tôi',profile:'Thông tin cá nhân',login:'Đăng nhập',register:'Đăng ký',product:'Chi tiết bánh'}[route]||'Bánh Lò Vi Sóng');
  if(params.get('focus')==='search')queueMicrotask(()=>document.querySelector('#search')?.focus());
  if (route === 'orders' && state.customerSession) {
@@ -215,7 +186,6 @@ document.addEventListener('click',event=>{
       void taiThongTinCaNhan();
       return;
   }
-  if(action==='desktop-help'){modal('Quản lý bằng Windows Forms',`<p>Quản lý sử dụng ứng dụng C# Windows Forms trên Windows, không dùng giao diện Web.</p><p class="notice" style="margin-top:16px">Mở <b>QuanLyBanBanh.sln</b> bằng Visual Studio và chạy project <b>LoViSong.Desktop</b>.</p><p class="screen-note">Hoặc chạy FrontEnd/Desktop/StartDesktop.ps1 trên máy.</p>`);return}
   if (action === 'them-banh-that') {
       void themBanhThat(target);
       return;

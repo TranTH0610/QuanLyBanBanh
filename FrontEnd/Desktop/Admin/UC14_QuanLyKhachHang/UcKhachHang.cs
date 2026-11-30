@@ -48,7 +48,7 @@ internal sealed class UcKhachHang : DesignPage
         bang.DefaultCellStyle.Padding = new Padding(12, 10, 12, 10);
         thongBao.Name = "ThongBaoKhachHang";
         thongBao.Dock = DockStyle.Fill;
-        Body.Controls.Add(Theme.Vertical((Theme.Toolbar(tuKhoa, locTrangThai, timKhach), 82),
+        Body.Controls.Add(Theme.Vertical((Theme.Toolbar(tuKhoa, locTrangThai, timKhach), 112),
             (thongBao, 52), (Theme.ListPanel(bang), -1)));
         Load += async (_, _) => await TaiAsync();
         timKhach.Click += async (_, _) => await TaiAsync();

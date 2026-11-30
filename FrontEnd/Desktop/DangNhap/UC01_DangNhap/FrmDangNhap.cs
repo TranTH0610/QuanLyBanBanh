@@ -49,6 +49,7 @@ internal sealed class FrmDangNhap : Form
         boCuc.Controls.Add(TaoKhungThuongHieu(), 0, 0);
         boCuc.Controls.Add(TaoKhungDangNhap(), 1, 0);
         Controls.Add(boCuc);
+        Load += (_, _) => Theme.DinhDangONhap(this);
 
         AcceptButton = _nutDangNhap;
         _nutDangNhap.Click += XuLyNhanDangNhap;

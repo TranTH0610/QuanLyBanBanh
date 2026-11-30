@@ -28,7 +28,7 @@ internal sealed class FrmHoSoKhachHang : Form
         foreach (var don in hoSo.CacDon)
         {
             bang.Rows.Add(don.MaDon, don.ThoiDiemTao.ToLocalTime().ToString("dd/MM/yyyy HH:mm"),
-                don.TongCOD.ToString("N2") + " ₫", TenTrangThaiDon(don.TrangThaiDon));
+                Theme.Tien(don.TongCOD), TenTrangThaiDon(don.TrangThaiDon));
         }
 
         var thongBao = Theme.Label(hoSo.CacDon.Count == 0 ? "Khách chưa có đơn hàng." : $"Lịch sử đặt bánh · {hoSo.CacDon.Count} đơn", 10, Theme.Muted);

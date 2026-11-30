@@ -27,6 +27,7 @@ internal sealed class FrmBanh : Form
         dieuChinhTon = suaTon;
         Text = suaTon ? "Điều chỉnh tồn bánh" : banh is null ? "Thêm bánh mới" : "Cập nhật bánh";
         Font = Theme.Body;
+        Load += (_, _) => Theme.DinhDangONhap(this);
         BackColor = Color.White;
         ClientSize = new Size(600, suaTon ? 440 : 710);
         StartPosition = FormStartPosition.CenterParent;
@@ -84,6 +85,7 @@ internal sealed class FrmBanh : Form
         CancelButton = huy;
         var cacNut = Theme.Toolbar(luu, huy);
         cacNut.Padding = Padding.Empty;
+        cacNut.BackColor = BackColor;
         khung.Controls.Add(moTa, 0, 0);
         khung.Controls.Add(cuon, 0, 1);
         khung.Controls.Add(thongBao, 0, 2);

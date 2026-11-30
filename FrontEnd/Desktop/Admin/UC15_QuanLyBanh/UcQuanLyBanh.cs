@@ -34,6 +34,7 @@ internal class UcQuanLyBanh : DesignPage
         bang.Columns[0].MinimumWidth = 250;
         bang.Columns[0].FillWeight = 150;
         Theme.ActionColumn(bang, xemTon ? "Điều chỉnh" : "Cập nhật");
+        Theme.PaintStatus(bang, xemTon ? 4 : 3);
         tuKhoa.Name = "TuKhoaBanh";
         tuKhoa.MaxLength = 150;
         tuKhoa.Width = 330;
@@ -43,7 +44,7 @@ internal class UcQuanLyBanh : DesignPage
         thongBao.Name = "ThongBaoDanhSachBanh";
         thongBao.Dock = DockStyle.Fill;
         var thanhCongCu = xemTon ? Theme.Toolbar(tuKhoa, tim) : Theme.Toolbar(tuKhoa, tim, them);
-        Body.Controls.Add(Theme.Vertical((thanhCongCu, 82), (thongBao, 52), (Theme.ListPanel(bang), -1)));
+        Body.Controls.Add(Theme.Vertical((thanhCongCu, 112), (thongBao, 52), (Theme.ListPanel(bang), -1)));
         Load += async (_, _) => await TaiAsync();
         tim.Click += async (_, _) => await TaiAsync();
         them.Click += async (_, _) => await MoFormAsync(null);
@@ -84,7 +85,7 @@ internal class UcQuanLyBanh : DesignPage
                 };
                 int viTri = xemTon ? bang.Rows.Add(banh.TenBanh, banh.SoLuongHienCo, banh.SoLuongDangGiu,
                     banh.SoLuongKhaDung, string.IsNullOrEmpty(banh.CanhBao) ? "Còn bánh" : banh.CanhBao)
-                    : bang.Rows.Add(banh.TenBanh, banh.DonGiaHienHanh.ToString("N2") + " ₫", banh.SoLuongKhaDung, trangThai);
+                    : bang.Rows.Add(banh.TenBanh, Theme.Tien(banh.DonGiaHienHanh), banh.SoLuongKhaDung, trangThai);
                 bang.Rows[viTri].Tag = banh;
                 bang.Rows[viTri].Cells[0].ToolTipText = $"#{banh.MaBanh} · {banh.TenBanh}";
             }

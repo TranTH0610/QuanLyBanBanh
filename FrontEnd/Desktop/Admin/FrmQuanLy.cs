@@ -29,10 +29,10 @@ internal sealed class FrmQuanLy : Form
         var menu=new[]{("overview","Tổng quan"),("cakes","Quản lý bánh"),("stock","Tồn bánh"),("staff","Quản lý nhân viên"),("customers","Quản lý khách hàng"),("cod","Đối soát COD"),("reports","Báo cáo thống kê")};
         foreach(var (key,label) in menu){var b=new NavButton(label,key){Size=new Size(214,46),Margin=new Padding(0,0,0,7)};b.Click+=(_,_)=>ShowPage(key);navigation[key]=b;nav.Controls.Add(b);}
         var footer = Theme.Label(
-            "LÒ VI SÓNG\n\nUC-10–UC-12 dùng dữ liệu API.\nCác mục khác là giao diện mẫu.",
+            "LÒ VI SÓNG\nMột chút ngọt ngào mỗi ngày.",
             8.5f, Theme.Muted);
         footer.Dock = DockStyle.Bottom;
-        footer.Height = 115;
+        footer.Height = 70;
         sidebar.Controls.Add(nav);sidebar.Controls.Add(strap);sidebar.Controls.Add(logo);sidebar.Controls.Add(footer);
         root.Controls.Add(sidebar,0,0);root.SetRowSpan(sidebar,2);
         var header=new Panel { Dock=DockStyle.Fill,BackColor=Color.White,Padding=new Padding(28,0,28,0),Margin=Padding.Empty };
@@ -69,7 +69,13 @@ internal sealed class NavButton : Button
     public NavButton(string text,string key){Text=text;kind=key;FlatStyle=FlatStyle.Flat;FlatAppearance.BorderSize=0;Cursor=Cursors.Hand;AccessibleName=text;DoubleBuffered=true;}
     protected override void OnPaint(PaintEventArgs e)
     {
-        var color=Selected?Theme.Pink:Theme.Muted;e.Graphics.Clear(Selected?Theme.Soft:Color.White);e.Graphics.SmoothingMode=SmoothingMode.AntiAlias;
+        var color=Selected?Theme.Pink:Theme.Muted;e.Graphics.Clear(Color.White);e.Graphics.SmoothingMode=SmoothingMode.AntiAlias;
+        if (Selected)
+        {
+            using var khung = Theme.DuongBoGoc(new Rectangle(1, 1, Width - 3, Height - 3), 9);
+            using var nen = new SolidBrush(Theme.Soft);
+            e.Graphics.FillPath(nen, khung);
+        }
         using var pen=new Pen(color,1.5f);var g=e.Graphics;
         if(kind=="overview"){foreach(var x in new[]{17,28})foreach(var y in new[]{14,25})g.DrawRectangle(pen,x,y,7,7);}
         else if(kind=="reports"){g.DrawLines(pen,new Point[] { new(17,13), new(17,32), new(36,32) });g.DrawLine(pen,23,28,23,22);g.DrawLine(pen,28,28,28,18);g.DrawLine(pen,33,28,33,14);}
@@ -78,6 +84,10 @@ internal sealed class NavButton : Button
         else if(kind=="cakes"){g.DrawRectangle(pen,16,22,21,11);g.DrawRectangle(pen,20,17,13,5);g.DrawLine(pen,26,12,26,17);}
         else{g.DrawRectangle(pen,17,16,20,17);g.DrawLine(pen,17,21,37,21);g.DrawLine(pen,27,16,27,33);}
         TextRenderer.DrawText(g,Text,Selected?Theme.Bold:Theme.Body,new Rectangle(48,0,Width-49,Height),color,TextFormatFlags.VerticalCenter|TextFormatFlags.Left);
-        if(Focused)ControlPaint.DrawFocusRectangle(g,new Rectangle(3,3,Width-6,Height-6),Theme.Pink,Selected?Theme.Soft:Color.White);
+        if (Focused && ShowFocusCues)
+        {
+            using var khungFocus = Theme.DuongBoGoc(new Rectangle(3, 3, Width - 7, Height - 7), 7);
+            g.DrawPath(pen, khungFocus);
+        }
     }
 }

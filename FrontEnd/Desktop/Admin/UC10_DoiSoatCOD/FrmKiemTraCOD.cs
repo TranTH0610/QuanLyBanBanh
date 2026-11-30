@@ -23,6 +23,7 @@ internal sealed class FrmKiemTraCOD : Form
         khoan = thongTin;
         Text = "Kiểm tra COD · " + khoan.MaDon;
         Font = Theme.Body;
+        Load += (_, _) => Theme.DinhDangONhap(this);
         BackColor = Theme.Background;
         ClientSize = new Size(640, 710);
         StartPosition = FormStartPosition.CenterParent;

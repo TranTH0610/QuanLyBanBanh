@@ -34,5 +34,6 @@ internal sealed class EditorDialog : Form
             catch(Exception ex){error.Text=ex.Message;}
         };
         Controls.Add(root);
+        Load += (_, _) => Theme.DinhDangONhap(this);
     }
 }

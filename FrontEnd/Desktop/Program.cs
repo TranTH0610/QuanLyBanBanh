@@ -7,6 +7,7 @@ using LoViSong.Desktop.KiemThu.UC11_QuanLyNhanVien;
 using LoViSong.Desktop.KiemThu.UC12_BaoCaoThongKe;
 using LoViSong.Desktop.KiemThu.UC14_QuanLyKhachHang;
 using LoViSong.Desktop.KiemThu.UC15_QuanLyBanh;
+using LoViSong.Desktop.KiemThu.GiaoDien;
 
 namespace LoViSong.Desktop;
 
@@ -17,6 +18,11 @@ internal static class Program
     private static void Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
+        if (args.Length == 1 && args[0] == "--kiem-tra-bo-cuc-desktop")
+        {
+            KiemTraBoCucDesktop.Chay();
+            return;
+        }
         if (args.Length == 1 && args[0] == "--kiem-tra-banh")
         {
             KiemTraBanh.Chay();

@@ -27,7 +27,6 @@ const paths={
 };
 export const icon=name=>`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${paths[name]||paths.box}</svg>`;
 export const webURL=new URL('../KhachHang/TrangKhachHang.html',import.meta.url).href;
-export const desktopURL=new URL('../../Desktop/',import.meta.url).href;
 /** Logo dẫn về màn hình chính của đúng tác nhân, giữ phiên trong trang hiện tại. */
 export function brand(){
  const vaiTro = document.body.dataset.tacNhan;

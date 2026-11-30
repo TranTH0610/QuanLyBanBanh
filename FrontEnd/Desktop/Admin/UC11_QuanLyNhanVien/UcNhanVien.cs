@@ -39,8 +39,8 @@ internal sealed class UcNhanVien : DesignPage
         traCuu.Name = "TraCuuNhanVien";
         thongBao.Name = "ThongBaoDanhSachNhanVien";
         thongBao.Dock = DockStyle.Fill;
-        Body.Controls.Add(Theme.Vertical((Theme.Toolbar(tuKhoa, traCuu, them), 62),
-            (thongBao, 34), (Theme.ListPanel(bang), -1)));
+        Body.Controls.Add(Theme.Vertical((Theme.Toolbar(tuKhoa, traCuu, them), 112),
+            (thongBao, 50), (Theme.ListPanel(bang), -1)));
         Load += async (_, _) => await TaiAsync();
         traCuu.Click += async (_, _) => await TaiAsync();
         them.Click += async (_, _) => await MoHoSoAsync(null);

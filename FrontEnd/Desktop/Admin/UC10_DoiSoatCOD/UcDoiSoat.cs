@@ -27,15 +27,32 @@ internal sealed class UcDoiSoat : DesignPage
         boLoc.SelectedIndex = 0;
         tuKhoa.Width = 260;
         Theme.ActionColumn(bang, "Kiểm tra");
+        Theme.PaintStatus(bang, 5);
         bang.Columns[0].AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells;
         bang.Columns[0].MinimumWidth = 110;
+        bang.Columns[1].MinimumWidth = 145;
+        for (int cot = 2; cot <= 5; cot++) bang.Columns[cot].MinimumWidth = 140;
         bang.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
-        FlowLayoutPanel loc = new() { Dock = DockStyle.Fill, WrapContents = true };
-        loc.Controls.AddRange([Theme.Label("Từ ngày", 9), tuNgay, Theme.Label("Đến ngày", 9), denNgay, tuKhoa, boLoc, traCuu]);
-        loc.Controls[0].Width = 65;
-        loc.Controls[2].Width = 70;
+        tuNgay.Format = DateTimePickerFormat.Custom;
+        tuNgay.CustomFormat = "dd/MM/yyyy";
+        denNgay.Format = DateTimePickerFormat.Custom;
+        denNgay.CustomFormat = "dd/MM/yyyy";
+        FlowLayoutPanel loc = new()
+        {
+            Dock = DockStyle.Fill, WrapContents = true, AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink, BackColor = Theme.Background
+        };
+        loc.Controls.AddRange([
+            Theme.TruongLoc("Từ ngày", tuNgay, 145),
+            Theme.TruongLoc("Đến ngày", denNgay, 145),
+            Theme.TruongLoc("Tìm khoản COD", tuKhoa, 230),
+            Theme.TruongLoc("Tình trạng bàn giao", boLoc, 175), traCuu
+        ]);
+        foreach (Control truong in loc.Controls) truong.Margin = new Padding(0, 0, 12, 12);
+        traCuu.Width = 140;
+        traCuu.Margin = new Padding(0, 28, 0, 12);
         thongBao.Dock = DockStyle.Fill;
-        Body.Controls.Add(Theme.Vertical((loc, 100), (thongBao, 36), (Theme.ListPanel(bang), -1)));
+        Body.Controls.Add(Theme.Vertical((loc, 0), (thongBao, 48), (Theme.ListPanel(bang), -1)));
         traCuu.Click += async (_, _) => await TaiAsync();
         Load += async (_, _) => await TaiAsync();
         bang.CellClick += async (_, suKien) =>
@@ -98,7 +115,7 @@ internal sealed class UcDoiSoat : DesignPage
     internal static string Tien(decimal? soTien)
     {
         if (!soTien.HasValue) return "Chưa bàn giao";
-        return soTien.Value.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) + " ₫";
+        return Theme.Tien(soTien.Value);
     }
 
     /// <summary>Đổi mã kết quả thành nhãn tiếng Việt.</summary>

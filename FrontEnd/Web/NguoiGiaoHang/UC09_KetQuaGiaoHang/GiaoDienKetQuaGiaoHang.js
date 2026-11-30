@@ -4,7 +4,7 @@ import { shortTime } from '../../DungChung/store.js';
 /** Khung giao hàng riêng, giữ bố cục hồng–trắng và nhận tên từ phiên thật. */
 export function hienThiKhungGiaoHang(tenDangNhap) {
     return `<header class="site-header"><div class="container main-nav">${brand()}
-        <span class="pill green">${icon('truck')} Người giao hàng</span></div></header>
+        <button type="button" class="btn secondary small" data-action="customer-logout">Đăng xuất</button></div></header>
         <main id="main" tabindex="-1" class="delivery-layout"><div class="delivery-title"><div>
             <p class="eyebrow">Sẵn sàng một hành trình ngọt ngào</p><h1>Chào ${esc(tenDangNhap)}, giao bánh thôi!</h1>
             <p>Đơn được phân công và kết quả giao hàng của bạn.</p></div><div class="profile-avatar">GH</div></div>

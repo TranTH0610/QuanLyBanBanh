@@ -26,6 +26,7 @@ internal sealed class FrmNhanVien : Form
         nhanVien = thongTin;
         Text = nhanVien is null ? "Thêm nhân viên" : "Cập nhật nhân viên";
         Font = Theme.Body;
+        Load += (_, _) => Theme.DinhDangONhap(this);
         BackColor = Color.White;
         StartPosition = FormStartPosition.CenterParent;
         ClientSize = new Size(550, nhanVien is null ? 650 : 550);
