@@ -1,25 +1,25 @@
 # Đối chiếu Use Case và giao diện
 
-Nguồn: đặc tả UC trong tài liệu nhóm và các quyết định đã thống nhất trong DatabaseSchema.md. Thương hiệu LÒ VI SÓNG. Bảng này mô tả thiết kế và các thao tác mẫu; không có API hoặc xác thực sản xuất.
+Nguồn: đặc tả UC trong tài liệu nhóm và các quyết định đã thống nhất trong DatabaseSchema.md. Thương hiệu LÒ VI SÓNG. UC-01–UC-05 và UC-07 đã nối API; các UC khác trong bảng vẫn là thiết kế và thao tác mẫu. Xem XemBanh.md về phạm vi danh sách/chi tiết thật. Chi tiết tại [DangNhap.md](../DangNhap.md).
 
 ## Khách hàng trên Web
 
 | UC | Màn hình hoặc phần giao diện | Thao tác và điều kiện |
 |---|---|---|
-| UC-01 | #login | Form đăng nhập dùng chung; có ngữ cảnh vai trò. Prototype mở phiên mẫu, không xác thực thật |
-| UC-02 | #register | Họ tên, số điện thoại, tên đăng nhập, mật khẩu, email tùy chọn; không tự cấp quyền nội bộ |
-| UC-03.1 | #profile | Hồ sơ và địa chỉ giao mặc định của khách mẫu |
-| UC-03.2 | #profile | Chỉnh thông tin liên hệ; không ghi đè snapshot đơn cũ |
-| UC-04.1 | #home, #menu | Danh sách bánh với ảnh, giá và lượng còn khả dụng |
-| UC-04.2 | #product/{id} | Thông tin bánh, số lượng muốn thêm; hết hàng thì vô hiệu hóa đặt mua |
-| UC-05.1 | #menu?q=... | Tìm tên bánh; trạng thái không có kết quả |
-| UC-05.2 | #menu?category=... | Lọc danh mục; kết hợp từ khóa và sắp xếp giá |
+| UC-01 | #login | Form dùng chung gọi API; mở giao diện theo vai trò được xác thực |
+| UC-02 | #register | Gọi API: họ tên, điện thoại, tên đăng nhập, mật khẩu và xác nhận, email tùy chọn; chỉ tạo khách hàng |
+| UC-03.1 | #profile | Gọi API đọc hồ sơ và toàn bộ địa chỉ của khách đang đăng nhập |
+| UC-03.2 | #profile | Lưu liên hệ + địa chỉ đang chọn bằng một PUT; thêm địa chỉ mới và chọn mặc định; giữ snapshot đơn cũ |
+| UC-04.1 | #home, #menu | Gọi API công khai: bánh, danh mục, giá và khả dụng thật; có tải/lỗi/trống |
+| UC-04.2 | #product/{id} | Chi tiết thật; bánh tạm ngừng báo không khả dụng, hết hàng vẫn xem được; thêm vào giỏ thật qua UC-07 |
+| UC-05.1 | #menu?q=... | API tìm tên Unicode, từ khóa trống trả mặc định; có trạng thái không có kết quả |
+| UC-05.2 | #menu?category={maDanhMuc} | API lọc theo mã, kết hợp từ khóa; bỏ lọc; giữ sắp xếp giá tại Web |
 | UC-06 | #checkout | Người nhận, điện thoại, địa chỉ, ghi chú, phí giao và tổng COD; chỉ tiền mặt khi nhận |
 | UC-06.1 | Xử lý bên trong checkout | Kiểm tra lại tất cả số lượng và giữ bánh khi tạo đơn mẫu; không có màn hình riêng |
-| UC-07.1 | #cart | Xem bánh đã chọn và tổng tiền tạm tính |
-| UC-07.2 | Nút thêm ở menu/chi tiết | Kiểm tra lượng khả dụng; thêm vào giỏ chưa giữ hàng |
-| UC-07.3 | Bộ tăng/giảm trong giỏ | Số nguyên dương, không vượt khả dụng |
-| UC-07.4 | Nút xóa trong giỏ | Xóa mục giỏ và tính lại tổng |
+| UC-07.1 | #cart | API đọc giỏ theo khách đang đăng nhập và tổng tạm tính thật |
+| UC-07.2 | Nút thêm ở menu/chi tiết | API kiểm tra tổng số lượng và giá hiện hành; chưa giữ hàng |
+| UC-07.3 | Form số lượng trong giỏ | API lưu số nguyên dương, không vượt khả dụng; lỗi giữ nguyên dữ liệu |
+| UC-07.4 | Nút xóa trong giỏ | Xác nhận rồi API xóa mục của chủ phiên và tính lại tổng |
 | UC-08.1 | #orders và hộp chi tiết | Chỉ đơn của khách mẫu, snapshot nhận hàng và lịch sử trạng thái |
 | UC-08.2 | Nút Hủy đơn và hộp xác nhận | Chỉ hiện khi CHO_XAC_NHAN; hủy sang DA_HUY, giải phóng lượng giữ |
 
@@ -27,7 +27,7 @@ Nguồn: đặc tả UC trong tài liệu nhóm và các quyết định đã th
 
 | UC | Màn hình hoặc phần giao diện | Thao tác và điều kiện |
 |---|---|---|
-| UC-01 | #login?role=staff | Form đăng nhập mẫu theo vai trò nhân viên |
+| UC-01 | #login?role=staff | Form gọi API; quyền nhân viên lấy từ phản hồi, không lấy từ URL |
 | UC-10.1 | #staff/cod | Khoản COD của đơn hoàn thành, tiền thu, tiền bàn giao và kết quả |
 | UC-10.2 | Hộp Nhận tiền trong #staff/cod | Xác nhận đã nhận tiền; nhập số thực nhận; không ghi trùng; chênh lệch vẫn được ghi nhận |
 | UC-13.1 | #staff/orders | Danh sách đơn, tìm mã/tên/điện thoại và lọc trạng thái; mở chi tiết |
@@ -44,7 +44,7 @@ Phương án trả bánh trong prototype phân biệt toàn bộ bánh còn bán
 
 | UC | Màn hình hoặc phần giao diện | Thao tác và điều kiện |
 |---|---|---|
-| UC-01 | #login?role=driver | Form đăng nhập mẫu theo vai trò người giao |
+| UC-01 | #login?role=driver | Form gọi API; quyền giao hàng lấy từ phản hồi, không lấy từ URL |
 | UC-09.1 | #driver | Chỉ đơn được phân công cho người giao mẫu; địa chỉ, liên hệ, lần giao và số COD |
 | UC-09.2 | Hộp Đã giao & thu đủ COD | Xác nhận đã giao, nhập số đã thu; khác tổng COD thì báo lỗi; hoàn thành tạo phiếu thu và chốt tồn mẫu |
 | UC-09.3 | Hộp Giao thất bại | Bắt buộc lý do; không tạo phiếu thu, không cộng doanh thu |
@@ -53,7 +53,7 @@ Phương án trả bánh trong prototype phân biệt toàn bộ bánh còn bán
 
 | UC | Lớp màn hình | Thao tác và điều kiện |
 |---|---|---|
-| UC-01 | DangNhap/FrmDangNhap.cs | Cửa sổ đăng nhập quản lý; nút vào bản mẫu, chưa xác thực thật |
+| UC-01 | DangNhap/UC01_DangNhap/FrmDangNhap.cs | Gọi API; chỉ ADMIN được mở cửa sổ quản lý |
 | UC-10.1 | Admin/UC10_DoiSoatCOD/UcDoiSoat.cs | Tra cứu COD bằng mã/người giao và tình trạng bàn giao |
 | UC-10.3 | UcDoiSoat và EditorDialog | Chỉ kiểm tra khi đã có tiền bàn giao; chênh lệch cần hướng xử lý; không sửa số thu hoặc tính lại doanh thu |
 | UC-11.1 | Admin/UC11_QuanLyNhanVien/UcNhanVien.cs | Danh sách nhân viên và người giao, tìm kiếm |

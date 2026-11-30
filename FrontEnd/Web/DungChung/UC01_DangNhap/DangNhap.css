@@ -1,0 +1,8 @@
+/* Giữ thao tác kết thúc phiên dùng được trên cả màn hình điện thoại. */
+.demo-bar .nut-ket-thuc-phien {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    flex-shrink: 0;
+}

@@ -24,14 +24,31 @@ internal sealed class FrmQuanLy : Form
         var nav=new FlowLayoutPanel { Dock=DockStyle.Top,FlowDirection=FlowDirection.TopDown,WrapContents=false,AutoSize=true,Padding=new Padding(0,22,0,0) };
         var menu=new[]{("overview","Tổng quan"),("cakes","Quản lý bánh"),("stock","Tồn bánh"),("staff","Quản lý nhân viên"),("customers","Quản lý khách hàng"),("cod","Đối soát COD"),("reports","Báo cáo thống kê")};
         foreach(var (key,label) in menu){var b=new NavButton(label,key){Size=new Size(214,46),Margin=new Padding(0,0,0,7)};b.Click+=(_,_)=>ShowPage(key);navigation[key]=b;nav.Controls.Add(b);}
-        var footer=Theme.Label("CHẾ ĐỘ XEM THIẾT KẾ\n\nDữ liệu mẫu trong bộ nhớ.\nChưa kết nối BackEnd API.",8.5f,Theme.Muted);footer.Dock=DockStyle.Bottom;footer.Height=115;
+        var footer = Theme.Label(
+            "DỮ LIỆU NGHIỆP VỤ MẪU\n\nĐăng nhập qua BackEnd API.\nCác chức năng khác chưa nối API.",
+            8.5f, Theme.Muted);
+        footer.Dock = DockStyle.Bottom;
+        footer.Height = 115;
         sidebar.Controls.Add(nav);sidebar.Controls.Add(strap);sidebar.Controls.Add(logo);sidebar.Controls.Add(footer);
         root.Controls.Add(sidebar,0,0);root.SetRowSpan(sidebar,2);
         var header=new Panel { Dock=DockStyle.Fill,BackColor=Color.White,Padding=new Padding(28,0,28,0),Margin=Padding.Empty };
         breadcrumb.Dock=DockStyle.Fill;
-        var user=Theme.Label("MA    Quản lý cửa hàng\n         Quản trị viên",9,Theme.DarkPink,true);user.Dock=DockStyle.Right;user.Width=190;
+        var user = Theme.Label("MA    Quản lý cửa hàng\n         Quản trị viên", 9, Theme.DarkPink, true);
+        user.Name = "TaiKhoanDangNhap";
+        user.Dock = DockStyle.Right;
+        user.Width = 190;
         header.Controls.Add(breadcrumb);header.Controls.Add(user);header.Paint+=(_,e)=>{using var pen=new Pen(Theme.Line);e.Graphics.DrawLine(pen,0,header.Height-1,header.Width,header.Height-1);};root.Controls.Add(header,1,0);root.Controls.Add(content,1,1);Controls.Add(root);ShowPage("overview");
     }
+    /// <summary>Hiển thị danh tính quản lý từ phiên API, giữ dữ liệu nghiệp vụ mẫu như hiện tại.</summary>
+    public void HienThiTaiKhoan(string tenDangNhap)
+    {
+        Label? nhanTaiKhoan = Controls.Find("TaiKhoanDangNhap", true).OfType<Label>().FirstOrDefault();
+        if (nhanTaiKhoan is not null)
+        {
+            nhanTaiKhoan.Text = tenDangNhap + "\nQuản trị viên";
+        }
+    }
+
     public void ShowPage(string key)
     {
         UserControl page=key switch { "cakes"=>new UcQuanLyBanh(),"stock"=>new UcTonBanh(),"staff"=>new UcNhanVien(),"customers"=>new UcKhachHang(),"cod"=>new UcDoiSoat(),"reports"=>new UcBaoCao(),_=>new UcTongQuan() };

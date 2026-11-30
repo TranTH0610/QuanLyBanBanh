@@ -61,10 +61,12 @@ Không chỉ dùng màu để truyền đạt trạng thái: luôn kèm nhãn. M
 
 ## Ranh giới bản thiết kế
 
-Web hiện là prototype buildless HTML/CSS/JavaScript, dùng dữ liệu giả và localStorage riêng `lo-vi-song-design-v1`. Windows Forms dùng dữ liệu mẫu trong bộ nhớ, độc lập với Web. Hai giao diện chưa xác thực thật, chưa gọi API và không ghi SQL Server. Thanh chọn vai trò trên Web thuộc bộ xem thiết kế, cần bỏ khi triển khai sản phẩm thật.
+Web dùng HTML/CSS/JavaScript, các UC chưa triển khai dùng dữ liệu nghiệp vụ giả và localStorage riêng `lo-vi-song-design-v1`. Windows Forms dùng dữ liệu nghiệp vụ mẫu trong bộ nhớ. UC-01 của hai giao diện, UC-02, UC-03, UC-04, UC-05 và UC-07 trên Web đã nối API; phiên chỉ giữ trong bộ nhớ và vai trò lấy từ BackEnd. Hồ sơ UC-03 phải hiển thị dữ liệu thật, có trạng thái tải/lỗi/thử lại và danh sách địa chỉ rỗng khi chưa có, không điền khách hoặc địa chỉ mẫu. Thanh chọn giao diện không cấp quyền hoặc thay thế kiểm tra quyền tại API. Xem `Docs/DangNhap.md` và `Docs/ThongTinCaNhan.md`.
 
 Phí giao 25.000 đồng chỉ là dữ liệu minh họa để xem checkout, không phải chính sách cửa hàng đã chốt. Tên bánh, giá, ảnh, khách hàng và nhân viên đều là dữ liệu trình diễn.
 
 Ảnh minh họa từ Unsplash; danh sách nguồn ghi trong `Docs/GiaoDien/README.md`. Không dùng ảnh thay cho cam kết về mẫu bánh thương mại chính thức.
 
 Nếu có file trong `pages/` thì quy tắc trang đó ưu tiên phần tương ứng của Master. Các quyết định nghiệp vụ vẫn tuân theo `Docs/DatabaseSchema.md`.
+
+Giỏ UC-07 lưu theo khách đăng nhập trong SQL Server, không dùng giỏ mẫu/localStorage. Nút thêm trên menu/chi tiết gọi API; form số lượng và xác nhận xóa dùng chung hệ thống hồng–trắng. Giỏ thật chưa nối đặt đơn UC-06. Xem `Docs/GioHang.md`.

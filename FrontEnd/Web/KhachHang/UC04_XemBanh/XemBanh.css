@@ -1,0 +1,25 @@
+/* Ảnh thật và trạng thái thiếu ảnh giữ cùng tỷ lệ để thẻ bánh không nhảy bố cục. */
+.anh-banh-chua-co {
+    width: 100%;
+    aspect-ratio: 400 / 380;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: var(--pink-soft);
+    color: var(--pink-dark);
+    font-size: 13px;
+}
+
+.anh-banh-chua-co .icon {
+    width: 42px;
+    height: 42px;
+}
+
+.anh-chi-tiet-banh {
+    width: 100%;
+    aspect-ratio: 650 / 600;
+    border-radius: 20px;
+    object-fit: cover;
+}

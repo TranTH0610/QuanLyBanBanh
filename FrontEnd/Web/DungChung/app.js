@@ -1,17 +1,83 @@
-import {state,save,reset,product,order,customer,categories,cartCount,cartAdd,cartChange,cartRemove,placeOrder,transition,handover,audit,money,available,image,statuses} from './store.js';
+import {
+    taiGioHang, dongBoSoLuongGio, laySoLuongGio, xoaBoNhoGio, huyXuLyGioHang,
+    themBanhThat, luuSoLuongGio, hoiXoaBanh, xacNhanXoaBanh
+} from '../KhachHang/UC07_GioHang/XuLyGioHang.js';
+import {state,save,reset,product,order,customer,categories,placeOrder,transition,handover,audit,money,available,image,statuses} from './store.js';
 import {icon,brand,webURL,desktopURL,esc,modal,closeModal,toast,field,formError,history} from './components.js';
 import * as customerViews from '../KhachHang/views.js';
 import {staffOrders,stockView,customersView,codView,driverView} from '../NoiBoDungChung/operations.js';
+import {layPhienDangNhap, layDuongDanSauDangNhap, xoaPhienDangNhap} from './UC01_DangNhap/PhienDangNhap.js';
+import {xuLyDangNhap, huyDangNhapDangXuLy} from './UC01_DangNhap/XuLyDangNhap.js';
+import {xuLyDangKy, huyDangKyDangXuLy} from '../KhachHang/UC02_DangKy/XuLyDangKy.js';
+import {
+    taiThongTinCaNhan, moBieuMauDiaChi, luuThongTinCaNhan, huyXuLyThongTinCaNhan
+} from '../KhachHang/UC03_ThongTinCaNhan/XuLyThongTinCaNhan.js';
+import {taiDuLieuXemBanh, huyTaiDuLieuXemBanh} from '../KhachHang/UC04_XemBanh/XuLyXemBanh.js';
 
 const desktop=false;
 const app=document.querySelector('#app');
 let route='',params=new URLSearchParams(),returnRoute='orders';
 function nav(hash){if(location.hash==='#'+hash)render();else location.hash=hash}
-function demoBar(){const role=desktop?'desktop':route.startsWith('staff')?'staff':route==='driver'?'driver':'customer';return `<div class="demo-bar"><span>BẢN THIẾT KẾ · DỮ LIỆU MẪU</span><nav class="demo-links" aria-label="Chọn giao diện để xem"><a class="${role==='customer'?'active':''}" href="${webURL}#home">Khách hàng</a><a class="${role==='staff'?'active':''}" href="${webURL}#staff/orders">Nhân viên</a><a class="${role==='driver'?'active':''}" href="${webURL}#driver">Giao hàng</a><a class="${role==='desktop'?'active':''}" href="${desktopURL}#admin/overview">WinForms quản lý</a></nav><button class="demo-reset" data-action="reset">Đặt lại mẫu</button></div>`}
-function header(){return `<div class="announcement">Một chút ngọt ngào gửi đến tận nơi · Thanh toán tiền mặt khi nhận bánh</div><header class="site-header"><div class="container main-nav">${brand()}<nav class="nav-links" aria-label="Điều hướng chính"><a href="#home" class="${route==='home'?'active':''}">Trang chủ</a><a href="#menu" class="${['menu','product'].includes(route)?'active':''}">Menu bánh</a><a href="#orders" class="${route==='orders'?'active':''}">Đơn hàng của tôi</a></nav><div class="nav-actions"><a class="icon-btn" href="#menu?focus=search" aria-label="Tìm kiếm bánh">${icon('search')}</a><a class="icon-btn" href="#cart" aria-label="Giỏ hàng, ${cartCount()} bánh">${icon('bag')}${cartCount()?`<span class="count" aria-hidden="true">${cartCount()}</span>`:''}</a><a class="account-link flex" href="#${state.customerSession?'profile':'login'}">${icon('user')}<span>${state.customerSession?'An Nhiên':'Đăng nhập'}</span></a><button class="icon-btn mobile-only" data-action="mobile-menu" aria-label="Mở menu điều hướng">${icon('menu')}</button></div></div></header>`}
+/** Giữ nhãn dữ liệu mẫu và cung cấp thao tác kết thúc phiên cho mọi vai trò. */
+function demoBar() {
+    const phien = layPhienDangNhap();
+    return `<div class="demo-bar">
+        <span>NGHIỆP VỤ DÙNG DỮ LIỆU MẪU · ĐĂNG NHẬP QUA API</span>
+        <nav class="demo-links" aria-label="Chọn giao diện">
+            <a href="${webURL}#home">Khách hàng</a>
+            <a href="${webURL}#staff/orders">Nhân viên</a>
+            <a href="${webURL}#driver">Giao hàng</a>
+            <a href="${desktopURL}">WinForms quản lý</a>
+        </nav>
+        ${phien
+            ? `<button class="demo-reset nut-ket-thuc-phien" data-action="customer-logout">Đăng xuất</button>`
+            : '<a class="demo-reset" href="#login">Đăng nhập</a>'}
+    </div>`;
+}
+/** Hiển thị tên từ phiên API; không dùng tên khách mẫu làm danh tính đăng nhập. */
+function header() {
+    const phien = layPhienDangNhap();
+    const duongDanTaiKhoan = phien ? layDuongDanSauDangNhap('profile') : 'login';
+
+    return `<div class="announcement">Một chút ngọt ngào gửi đến tận nơi · Thanh toán tiền mặt khi nhận bánh</div>
+        <header class="site-header"><div class="container main-nav">
+            ${brand()}
+            <nav class="nav-links" aria-label="Điều hướng chính">
+                <a href="#home" class="${route === 'home' ? 'active' : ''}">Trang chủ</a>
+                <a href="#menu" class="${['menu', 'product'].includes(route) ? 'active' : ''}">Menu bánh</a>
+                <a href="#orders" class="${route === 'orders' ? 'active' : ''}">Đơn hàng của tôi</a>
+            </nav>
+            <div class="nav-actions">
+                <a class="icon-btn" href="#menu?focus=search" aria-label="Tìm kiếm bánh">${icon('search')}</a>
+                <a class="icon-btn" href="#cart" data-lien-ket-gio aria-label="Giỏ hàng, ${laySoLuongGio()} bánh">
+                    ${icon('bag')}<span class="count" data-so-luong-gio aria-hidden="true" ${laySoLuongGio() ? '' : 'hidden'}>${laySoLuongGio()}</span>
+                </a>
+                <a class="account-link flex" href="#${duongDanTaiKhoan}">
+                    ${icon('user')}<span>${esc(phien?.tenDangNhap || 'Đăng nhập')}</span>
+                </a>
+                <button class="icon-btn mobile-only" data-action="mobile-menu" aria-label="Mở menu điều hướng">
+                    ${icon('menu')}
+                </button>
+            </div>
+        </div></header>`;
+}
 function footer(){return `<footer class="site-footer"><div class="container"><div class="footer-grid"><div>${brand()}<p>Một chút ngọt ngào, một ngày thật xinh.</p><p>Bánh thành phẩm · Giao tận nơi · Thanh toán COD</p></div><div><h3>Ghé Lò Vi Sóng</h3><a href="#menu">Menu bánh</a><a href="#orders">Theo dõi đơn hàng</a><a href="#profile">Thông tin cá nhân</a></div><div><h3>Lò luôn sẵn lòng</h3><p>Đơn hàng được nhân viên xác nhận<br>trước khi chuẩn bị và bàn giao.</p><a href="#cart">Giỏ bánh của bạn ${icon('arrow')}</a></div></div><div class="footer-bottom"><span>© 2026 LÒ VI SÓNG</span><span>Bản thiết kế tương tác · Dữ liệu lưu trên trình duyệt</span></div></div></footer>`}
 function render(){
  const raw=(location.hash.slice(1)|| (desktop?'admin/overview':'home')).split('?');const [base,id]=raw[0].split('/');route=base;params=new URLSearchParams(raw[1]||'');
+ const phien = layPhienDangNhap();
+ // Cờ này chỉ giúp các màn hình mẫu tương thích; router luôn đọc phiên API trong bộ nhớ.
+ state.customerSession = phien?.vaiTro === 'KHACH_HANG';
+ const vaiTroCan = route === 'staff' ? 'NHAN_VIEN'
+     : route === 'driver' ? 'GIAO_HANG'
+     : ['orders', 'profile', 'checkout', 'cart'].includes(route) ? 'KHACH_HANG' : null;
+ if (vaiTroCan && phien && phien.vaiTro !== vaiTroCan) {
+     nav(layDuongDanSauDangNhap());
+     return;
+ }
+ if (['staff', 'driver'].includes(route) && !phien) {
+     nav('login?role=' + route);
+     return;
+ }
  let content;
  if(route==='staff'){const section=id||'orders';content=section==='stock'?stockView(params):section==='customers'?customersView(params):section==='cod'?codView(params):staffOrders(params);app.innerHTML=demoBar()+content;document.title='LÒ VI SÓNG — Nhân viên cửa hàng';return}
  if(route==='driver'){app.innerHTML=demoBar()+driverView(params);document.title='LÒ VI SÓNG — Giao hàng';return}
@@ -27,6 +93,17 @@ function render(){
  app.innerHTML=demoBar()+header()+`<main id="main" tabindex="-1">${content}</main>`+footer();
  document.title='LÒ VI SÓNG — '+({home:'Một chút ngọt ngào',menu:'Menu bánh',cart:'Giỏ bánh',checkout:'Đặt bánh',orders:'Đơn hàng của tôi',profile:'Thông tin cá nhân',login:'Đăng nhập',register:'Đăng ký',product:'Chi tiết bánh'}[route]||'Bánh Lò Vi Sóng');
  if(params.get('focus')==='search')queueMicrotask(()=>document.querySelector('#search')?.focus());
+ if (route === 'profile' && state.customerSession) {
+     void taiThongTinCaNhan();
+ }
+ if (route === 'cart') {
+     void taiGioHang();
+ } else {
+     void dongBoSoLuongGio();
+ }
+ if (['home', 'menu', 'product'].includes(route)) {
+     void taiDuLieuXemBanh(route, id, params);
+ }
 }
 function confirmBox(title,body,action,id,label='Xác nhận'){modal(title,`<p>${body}</p><div class="modal-actions"><button class="btn secondary" data-action="close-modal">Quay lại</button><button class="btn" data-action="${action}" data-id="${id||''}">${label}</button></div>`)}
 function reasonForm(title,handler,id,label='Xác nhận',extra=''){modal(title,`<form data-form="${handler}" data-id="${id}">${extra}${field('Lý do','reason','',{textarea:true,full:true})}<p class="screen-note">Cần nhập lý do để lưu lại lịch sử xử lý.</p><div class="modal-actions"><button type="button" class="btn secondary" data-action="close-modal">Quay lại</button><button class="btn">${label}</button></div></form>`)}
@@ -39,16 +116,48 @@ document.addEventListener('click',event=>{
  const action=target.dataset.action,id=target.dataset.id;
  try{
   if(action==='close-modal'){closeModal();return}
+  if (action === 'tai-lai-banh') {
+      render();
+      return;
+  }
+  if (action === 'them-dia-chi' || action === 'sua-dia-chi') {
+      moBieuMauDiaChi(action === 'sua-dia-chi' ? id : null);
+      return;
+  }
+  if (action === 'tai-lai-ho-so') {
+      void taiThongTinCaNhan();
+      return;
+  }
   if(action==='desktop-help'){modal('Quản lý bằng Windows Forms',`<p>Quản lý sử dụng ứng dụng C# Windows Forms trên Windows, không dùng giao diện Web.</p><p class="notice" style="margin-top:16px">Mở <b>QuanLyBanBanh.sln</b> bằng Visual Studio và chạy project <b>LoViSong.Desktop</b>.</p><p class="screen-note">Hoặc chạy FrontEnd/Desktop/StartDesktop.ps1 trên máy.</p>`);return}
-  if(action==='cart-add'){cartAdd(id);toast('Đã thêm '+product(id).name+' vào giỏ bánh.');render();return}
-  if(action==='cart-plus'||action==='cart-minus'){cartChange(id,action==='cart-plus'?1:-1);render();return}
-  if(action==='cart-remove'){cartRemove(id);toast('Đã xóa bánh khỏi giỏ.');render();return}
+  if (action === 'them-banh-that') {
+      void themBanhThat(target);
+      return;
+  }
+  if (action === 'tai-lai-gio') {
+      void taiGioHang();
+      return;
+  }
+  if (action === 'xoa-banh-that') {
+      hoiXoaBanh(id);
+      return;
+  }
+  if (action === 'xac-nhan-xoa-banh-that') {
+      void xacNhanXoaBanh(target);
+      return;
+  }
   if(action==='mobile-menu'){modal('Ghé Lò Vi Sóng',`<nav class="stack"><a class="btn secondary full" data-action="mobile-nav" href="#home">Trang chủ</a><a class="btn secondary full" data-action="mobile-nav" href="#menu">Menu bánh</a><a class="btn secondary full" data-action="mobile-nav" href="#orders">Đơn hàng của tôi</a><a class="btn secondary full" data-action="mobile-nav" href="#${state.customerSession?'profile':'login'}">${state.customerSession?'Thông tin cá nhân':'Đăng nhập'}</a></nav>`);return}
   if(action==='mobile-nav'){closeModal();return}
   if(action==='order-detail'){const o=order(id);if(o.customerId!==1)throw Error('Đơn không thuộc tài khoản này.');modal('Đơn bánh #'+o.code,customerViews.orderDetail(id));return}
   if(action==='cancel-order'){confirmBox('Hủy đơn bánh?',`Bạn muốn hủy đơn #${order(id).code}? Số lượng bánh đang giữ sẽ được giải phóng.`,'confirm-cancel',id,'Hủy đơn');return}
   if(action==='confirm-cancel'){const o=order(id);if(o.customerId!==1||o.status!=='CHO_XAC_NHAN')throw Error('Chỉ được tự hủy đơn của mình khi đang chờ xác nhận.');transition(id,'DA_HUY','Khách hàng hủy đơn khi chờ xác nhận.');closeModal();render();toast('Đã hủy đơn và giải phóng lượng bánh đang giữ.');return}
-  if(action==='customer-logout'){state.customerSession=false;save();nav('home');toast('Đã đăng xuất tài khoản mẫu.');return}
+  if (action === 'customer-logout') {
+      xoaBoNhoGio();
+      xoaPhienDangNhap();
+      state.customerSession = false;
+      nav('home');
+      toast('Đã đăng xuất.');
+      return;
+  }
   if(action==='staff-order'){const o=order(id);modal('Xử lý đơn #'+o.code,customerViews.orderDetail(id)+`<div class="modal-actions">${staffActions(o)}</div>`);return}
   if(action==='accept-order'){transition(id,'DA_XAC_NHAN','Nhân viên xác nhận đơn; không giữ tồn thêm lần nữa.');closeModal();render();toast('Đơn đã được xác nhận.');return}
   if(action==='prepare-order'){transition(id,'DANG_LAM','Bắt đầu lấy bánh có sẵn, kiểm tra và đóng gói.');closeModal();render();toast('Đã chuyển sang Đang chuẩn bị.');return}
@@ -77,6 +186,26 @@ document.addEventListener('click',event=>{
 
 document.addEventListener('submit',event=>{
  const form=event.target.closest('form[data-form]');if(!form)return;event.preventDefault();
+ if (form.dataset.form === 'login') {
+     void xuLyDangNhap(form, returnRoute, nav);
+     return;
+ }
+ if (form.dataset.form === 'register') {
+     void xuLyDangKy(form, nav);
+     return;
+ }
+ if (form.dataset.form === 'profile' || form.dataset.form === 'dia-chi-ca-nhan') {
+     void luuThongTinCaNhan(form);
+     return;
+ }
+ if (form.dataset.form === 'them-banh-that') {
+     void themBanhThat(form, Number(new FormData(form).get('soLuong')));
+     return;
+ }
+ if (form.dataset.form === 'doi-so-luong-that') {
+     void luuSoLuongGio(form);
+     return;
+ }
  const name=form.dataset.form,id=form.dataset.id,data=Object.fromEntries(new FormData(form));
  try{
   if(name==='filter'){nav('menu?'+new URLSearchParams(data));return}
@@ -87,25 +216,6 @@ document.addEventListener('submit',event=>{
   if(name==='cake-filter'){nav('admin/cakes?'+new URLSearchParams(data));return}
   if(name==='employee-filter'){nav('admin/staff?'+new URLSearchParams(data));return}
   if(name==='report-filter'){if(data.from>data.to)throw Error('Ngày bắt đầu không được sau ngày kết thúc.');nav('admin/reports?'+new URLSearchParams(data));return}
-  if(name==='product-add'){const qty=Number(data.quantity);if(!Number.isInteger(qty)||qty<1)throw Error('Số lượng phải là số nguyên dương.');cartAdd(id,qty);render();toast('Đã thêm bánh vào giỏ.');return}
-  if(name==='login'||name==='register'){
-   if(name==='login'&&['staff','driver'].includes(form.dataset.role)){if(!data.username.trim()||!data.password)throw Error('Hãy nhập thông tin mẫu.');nav(form.dataset.role==='staff'?'staff/orders':'driver');toast('Đã mở giao diện theo vai trò mẫu.');return}
-   if(!data.username.trim()||!data.password)throw Error('Hãy nhập tên đăng nhập và mật khẩu mẫu.');
-   if(!customer(1).active)throw Error('Tài khoản mẫu đang bị khóa. Hãy mở lại trong giao diện Admin.');
-   if(name==='register'){
-    if(!data.name.trim()||!data.phone.trim())throw Error('Hãy nhập họ tên và số điện thoại.');
-    if(data.password.length<8)throw Error('Mật khẩu mẫu cần tối thiểu 8 ký tự.');
-    if(state.customers.some(c=>c.id!==1&&(c.phone===data.phone.trim()||data.email&&c.email?.toLowerCase()===data.email.trim().toLowerCase())))throw Error('Số điện thoại hoặc email đã được sử dụng.');
-    Object.assign(customer(1),{name:data.name.trim(),phone:data.phone.trim(),email:data.email.trim()||null});
-   }
-   // Demonstration only: no password or authentication token is retained.
-   state.customerSession=true;save();nav(returnRoute||'orders');toast('Đã mở tài khoản mẫu để trải nghiệm thiết kế.');return
-  }
-  if(name==='profile'){
-   if(!data.name.trim())throw Error('Họ tên không được để trống.');
-   if(state.customers.some(c=>c.id!==1&&(c.phone===data.phone.trim()||data.email&&c.email?.toLowerCase()===data.email.trim().toLowerCase())))throw Error('Số điện thoại hoặc email đã được sử dụng.');
-   Object.assign(customer(1),{name:data.name.trim(),phone:data.phone.trim(),email:data.email.trim()||null,address:data.address.trim()});save();render();toast('Đã lưu hồ sơ mẫu. Các đơn cũ được giữ nguyên.');return
-  }
   if(name==='checkout'){if(!data.recipient.trim()||!data.phone.trim()||!data.address.trim())throw Error('Hãy điền đủ thông tin người nhận.');const o=placeOrder({recipient:data.recipient.trim(),phone:data.phone.trim(),address:data.address.trim(),note:data.note.trim()});nav('orders?created='+o.id);toast('Đã tạo đơn #'+o.code+'. Đang chờ cửa hàng xác nhận.');return}
   if(name==='reject'){if(!data.reason.trim())throw Error('Vui lòng nhập lý do từ chối.');transition(id,'TU_CHOI',data.reason.trim())}
   else if(name==='assign'){if(!data.ready)throw Error('Chỉ bàn giao khi bánh đã được chuẩn bị xong.');transition(id,'DANG_GIAO','Đã phân công và bàn giao bánh.',Number(data.driver))}
@@ -135,6 +245,33 @@ document.addEventListener('submit',event=>{
 });
 
 document.querySelector('#modal').addEventListener('click',e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()}});
-window.addEventListener('hashchange',()=>{document.querySelector('#modal').close();render();window.scrollTo(0,0);document.querySelector('#main')?.focus({preventScroll:true})});
+/** Hủy đăng nhập chờ trước khi dựng trang mới, tránh phản hồi cũ tự chuyển trang. */
+function xuLyDoiTrang() {
+    huyDangNhapDangXuLy();
+    huyDangKyDangXuLy();
+    huyXuLyThongTinCaNhan();
+    huyTaiDuLieuXemBanh();
+    huyXuLyGioHang();
+    document.querySelector('#modal').close();
+    render();
+    window.scrollTo(0, 0);
+    document.querySelector('#main')?.focus({ preventScroll: true });
+}
+window.addEventListener('hashchange', xuLyDoiTrang);
+window.addEventListener('lvs:het-phien', () => {
+    xoaBoNhoGio();
+    nav('login');
+    toast('Phiên đã hết hạn. Vui lòng đăng nhập lại.');
+});
+/** Cập nhật bộ đếm mà không dựng lại trang hoặc làm mất form đang nhập. */
+window.addEventListener('lvs:gio-hang-cap-nhat', () => {
+    const soLuong = laySoLuongGio();
+    const nhan = document.querySelector('[data-so-luong-gio]');
+    if (nhan) {
+        nhan.textContent = soLuong;
+        nhan.hidden = soLuong === 0;
+    }
+    document.querySelector('[data-lien-ket-gio]')?.setAttribute('aria-label', 'Giỏ hàng, ' + soLuong + ' bánh');
+});
 window.addEventListener('storage',e=>{if(e.key==='lo-vi-song-design-v1')location.reload()});
 render();

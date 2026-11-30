@@ -10,6 +10,7 @@
     <ApplicationDefaultFont>Segoe UI, 10pt</ApplicationDefaultFont>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../../BackEnd/Contracts/LoViSong.HopDong.csproj" />
     <Content Include="../Web/Assets/images/*.jpg">
       <Link>Resources/Images/%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

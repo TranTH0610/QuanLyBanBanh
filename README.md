@@ -10,7 +10,7 @@ Hệ thống bán bánh thành phẩm, giao hàng nội bộ và thu tiền COD.
 - [UC và màn hình tương ứng](Docs/GiaoDien/UseCaseScreenMap.md).
 - [Hệ thống thiết kế hồng–trắng](design-system/lo-vi-song/MASTER.md).
 
-Các giao diện dùng dữ liệu minh họa, chưa kết nối API hoặc SQL Server. Windows Forms dùng .NET 8 có sẵn trên máy; Web buildless chưa cố định framework triển khai chính thức.
+UC-01 trên Web và Windows Forms; UC-02 đăng ký, UC-03 thông tin cá nhân, UC-04 xem bánh, UC-05 tìm/lọc bánh và UC-07 giỏ hàng trên Web đã nối API với SQL Server. Các màn hình nghiệp vụ khác vẫn dùng dữ liệu minh họa. Windows Forms dùng .NET 8 có sẵn trên máy; Web buildless chưa cố định framework triển khai chính thức.
 
 ## Giao diện
 
@@ -27,6 +27,7 @@ Một màn hình có thể đáp ứng nhiều UC. Ví dụ tìm kiếm UC-05 c�
 
 ## BackEnd dùng chung
 
+- Đã tạo project API và DAL, kết nối SQL Server trong Docker. [Hướng dẫn chạy API và kiểm tra kết nối](BackEnd/API/README.md).
 - `API`: nhận yêu cầu từ Web và Desktop, xác thực và kiểm tra quyền truy cập.
 - `Domain`: các lớp trong sơ đồ lớp, giữ thuộc tính và hành vi đã thiết kế.
 - `BLL`: điều phối nghiệp vụ, chia theo tác nhân; chức năng chung đặt trong `DungChung` hoặc `NoiBoDungChung`.
@@ -46,7 +47,15 @@ Các lớp Domain chỉ viết một lần; không tạo bản sao trong mỗi U
 - [Đối chiếu UC](Docs/UseCaseMapping.md).
 - [Đặc tả chuẩn cơ sở dữ liệu](Docs/DatabaseSchema.md): đọc trước khi triển khai Domain, DAL, BLL hoặc thay đổi schema.
 
-Solution hiện chứa project giao diện Windows Forms. BackEnd còn là khung thư mục; chưa có project API hoặc kết nối dữ liệu từ ứng dụng. Các file `.gitkeep` giúp Git lưu lại thư mục rỗng; có thể bỏ chúng khi thư mục đã có mã nguồn.
+Solution hiện chứa Windows Forms cùng các project API, DAL, BLL, Domain và Contracts. Web và Windows Forms đã nối [API đăng nhập UC-01](Docs/DangNhap.md); các UC đã nối dữ liệu thật được liệt kê bên dưới. Các file `.gitkeep` giúp Git lưu lại thư mục rỗng; có thể bỏ chúng khi thư mục đã có mã nguồn.
+
+Web đã nối [đăng ký khách hàng UC-02](Docs/DangKy.md), tạo tài khoản và hồ sơ trong cùng giao dịch. Domain được xếp theo nhóm tác nhân → UC; lớp dùng chung chỉ có một bản, giữ thuộc tính và phương thức cùng file.
+
+[UC-03 thông tin cá nhân](Docs/ThongTinCaNhan.md) đọc/sửa đúng hồ sơ của chủ phiên, thêm/sửa địa chỉ và đặt mặc định. Cập nhật không làm thay đổi thông tin nhận hàng trong đơn cũ.
+
+[UC-04 xem bánh](Docs/XemBanh.md) đã đọc danh sách/chi tiết và khả dụng thật, không cần đăng nhập. Database chưa có bánh thường trực nên menu trống sau kiểm tra.
+
+[UC-07 giỏ hàng](Docs/GioHang.md) đã nối thêm theo lựa chọn của người dùng: xem/thêm/sửa số lượng/xóa bánh thật theo khách đăng nhập. Không giữ tồn khi thêm giỏ; chưa triển khai tạo đơn UC-06.
 
 ## SQL Server trong Docker
 
@@ -72,4 +81,6 @@ Nếu BackEnd chạy trong cùng mạng Docker Compose, dùng `Server=sqlserver,
 
 `docker compose stop` dừng dịch vụ; `docker compose up -d` chạy lại. Dữ liệu nằm trong named volume `sqlserver_data`. Không dùng `docker compose down -v` nếu muốn giữ dữ liệu. Sửa `.env` sau khi SQL Server đã khởi tạo thành công không tự đổi mật khẩu trong database.
 
-Hiện cấu hình Docker chỉ chạy SQL Server. Database đã có schema 17 bảng, 104 cột theo tài liệu và các quyết định đã chốt; chưa có dữ liệu mẫu và chưa có project API để nối chuỗi kết nối. Tạo schema bằng `Database/Scripts/01_CreateSchema.sql`, xác minh bằng `02_VerifySchema.sql` và kiểm tra ràng buộc bằng `03_TestConstraints.sql`. Cách chạy đầy đủ được ghi trong `Docs/DatabaseSchema.md`.
+Hiện cấu hình Docker chỉ chạy SQL Server. Database đã có schema 17 bảng, 104 cột theo tài liệu và các quyết định đã chốt; chưa có dữ liệu mẫu. API chạy trên Windows và kết nối database qua cổng 14330. Tạo schema bằng `Database/Scripts/01_CreateSchema.sql`, xác minh bằng `02_VerifySchema.sql` và kiểm tra ràng buộc bằng `03_TestConstraints.sql`. Cách chạy đầy đủ được ghi trong `Docs/DatabaseSchema.md`.
+
+[UC-05 tìm kiếm/lọc bánh](Docs/TimKiemBanh.md) đã nối API trên màn hình menu: tìm tên, lọc mã danh mục, kết hợp và bỏ lọc; dùng lại lớp Banh và kết quả UC-04.

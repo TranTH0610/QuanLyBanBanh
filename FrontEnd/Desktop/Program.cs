@@ -1,15 +1,31 @@
 using LoViSong.Desktop.Admin;
-using LoViSong.Desktop.DangNhap;
+using LoViSong.Desktop.DangNhap.UC01_DangNhap;
 using LoViSong.Desktop.DungChung;
+using LoViSong.Desktop.KiemThu.UC01_DangNhap;
 
 namespace LoViSong.Desktop;
 
 internal static class Program
 {
+    /// <summary>Khởi động ứng dụng Windows Forms hoặc chế độ kiểm tra được chỉ định.</summary>
     [STAThread]
     private static void Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
+        if (args.Length == 1 && args[0] == "--kiem-tra-dang-nhap")
+        {
+            try
+            {
+                KiemTraDangNhap.Chay();
+            }
+            catch (Exception loi)
+            {
+                Console.Error.WriteLine("KHÔNG ĐẠT: " + loi.GetType().Name);
+                Environment.ExitCode = 1;
+            }
+
+            return;
+        }
         if (args.Length == 1 && args[0] == "--layout-test")
         {
             try { UiLayoutChecks.Run(); }

@@ -35,7 +35,17 @@ export const order=id=>state.orders.find(o=>o.id===Number(id));
 export const customer=id=>state.customers.find(c=>c.id===Number(id));
 export const cartCount=()=>state.cart.reduce((sum,i)=>sum+i.qty,0);
 export const cartTotal=()=>state.cart.reduce((sum,i)=>sum+product(i.productId).price*i.qty,0);
-export function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}window.dispatchEvent(new CustomEvent('lvs:updated'))}
+/** Lưu dữ liệu minh họa; không lưu phiên xác thực vào localStorage. */
+export function save() {
+    try {
+        const duLieuMau = { ...state, customerSession: false };
+        localStorage.setItem(KEY, JSON.stringify(duLieuMau));
+    } catch {
+        // Trình duyệt có thể chặn lưu trữ; dữ liệu mẫu vẫn dùng được trong bộ nhớ.
+    }
+
+    window.dispatchEvent(new CustomEvent('lvs:updated'));
+}
 export function audit(text){state.audit.unshift({text,at:now()});state.audit=state.audit.slice(0,50)}
 export function reset(){state=seed();save()}
 export function cartAdd(id,qty=1){const p=product(id);if(!p?.active)throw Error('Bánh hiện không được kinh doanh.');const i=state.cart.find(i=>i.productId===p.id);if(qty<1||(i?.qty||0)+qty>available(p))throw Error('Số lượng bánh khả dụng không đủ.');if(i)i.qty+=qty;else state.cart.push({productId:p.id,qty});save()}

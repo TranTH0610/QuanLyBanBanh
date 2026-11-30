@@ -19,10 +19,10 @@ Lệnh trên chỉ cho phép thực thi script khởi động trong tiến trìn
 - Khách hàng: http://127.0.0.1:4173/Web/
 - Nhân viên: http://127.0.0.1:4173/Web/#staff/orders
 - Người giao hàng: http://127.0.0.1:4173/Web/#driver
-- Đăng nhập mẫu nhân viên: http://127.0.0.1:4173/Web/#login?role=staff
-- Đăng nhập mẫu giao hàng: http://127.0.0.1:4173/Web/#login?role=driver
+- Đăng nhập nhân viên qua API: http://127.0.0.1:4173/Web/#login?role=staff
+- Đăng nhập giao hàng qua API: http://127.0.0.1:4173/Web/#login?role=driver
 
-Thanh chọn vai trò trên cùng phục vụ xem bản thiết kế, không phải cơ chế đăng nhập hoặc phân quyền thật. Để trải nghiệm đặt hàng, nhập thông tin giả vào form đăng nhập mẫu. Mật khẩu không được lưu.
+UC-01 đã nối API thật; khách hàng có thể tạo tài khoản qua UC-02 trên Web. Thanh chọn giao diện không cấp quyền: nhân viên và người giao phải đăng nhập đúng vai trò do API trả về. UC-03 hồ sơ, UC-04 xem bánh, UC-05 tìm/lọc và UC-07 giỏ cũng đã nối API; các chức năng nghiệp vụ còn lại vẫn là mẫu. Xem [cấu hình và cách chạy đăng nhập](../DangNhap.md).
 
 ### Windows Forms
 
@@ -34,7 +34,7 @@ Hoặc từ thư mục gốc:
 dotnet run --project FrontEnd/Desktop/LoViSong.Desktop.csproj
 ```
 
-Có thể chạy `FrontEnd/Desktop/StartDesktop.ps1`. Cửa sổ đăng nhập có nút **Xem giao diện quản lý mẫu**; không xác thực tài khoản thật. Ứng dụng dùng native Form, UserControl, DataGridView, TextBox, ComboBox, DateTimePicker và các hộp thoại C#, không nhúng HTML.
+Có thể chạy `FrontEnd/Desktop/StartDesktop.ps1`. Cửa sổ đăng nhập gọi API UC-01 và chỉ mở quản lý với tài khoản ADMIN. Ứng dụng dùng native Form, UserControl, DataGridView, TextBox, ComboBox, DateTimePicker và các hộp thoại C#, không nhúng HTML.
 
 ## Hướng thiết kế và nguồn tham khảo
 
@@ -79,7 +79,7 @@ FrontEnd/
 ├── Desktop/
 │   ├── LoViSong.Desktop.csproj
 │   ├── Program.cs
-│   ├── DangNhap/FrmDangNhap.cs
+│   ├── DangNhap/UC01_DangNhap/FrmDangNhap.cs
 │   ├── Admin/FrmQuanLy.cs
 │   ├── Admin/UcTongQuan.cs
 │   ├── Admin/UC10_DoiSoatCOD/
@@ -102,7 +102,7 @@ Các form Windows Forms được dựng bằng C#; các lớp hỗ trợ nằm �
 - Người giao: chỉ hiển thị đơn của người giao mẫu; không cho hoàn thành nếu thu thiếu COD; báo thất bại cần lý do.
 - Windows Forms: thêm/sửa/ngừng bán bánh, thay đổi tồn có lý do và kiểm tra lượng giữ; tạo/sửa/khóa nhân viên; xem/khóa/mở khách; kiểm tra chênh lệch COD; lọc báo cáo theo ngày.
 
-**Ranh giới:** toàn bộ dữ liệu là dữ liệu minh họa. Web lưu trong localStorage `lo-vi-song-design-v1`; Windows Forms lưu trong bộ nhớ và trở về mẫu sau khi đóng. Hai bản mẫu chưa đồng bộ với nhau, chưa gọi API và không đọc/ghi SQL Server. Các quy tắc UI hỗ trợ xem thiết kế, không thay thế kiểm tra quyền, transaction hoặc concurrency ở BackEnd. Không có tài khoản quản trị thật được tạo.
+**Ranh giới:** UC-01 đăng nhập, UC-02 đăng ký, UC-03 hồ sơ/địa chỉ, UC-04 xem bánh và UC-07 giỏ hàng đã gọi API thật. Xem [GioHang.md](../GioHang.md): giỏ thật không giữ tồn và chưa mở đặt đơn UC-06. [UC-03](../ThongTinCaNhan.md) chỉ đọc/sửa hồ sơ của chủ phiên và không lưu hồ sơ thật vào localStorage. Các dữ liệu nghiệp vụ còn lại là minh họa: Web lưu trong localStorage `lo-vi-song-design-v1`; Windows Forms lưu trong bộ nhớ. Phiên chỉ nằm trong bộ nhớ. Các quy tắc UI không thay thế kiểm tra quyền, transaction hoặc concurrency ở BackEnd.
 
 Phí giao 25.000 đồng là giá trị minh họa, không phải chính sách đã chốt. Mật khẩu nhập vào các form mẫu không được lưu. Không hỗ trợ thanh toán online, điểm thưởng, voucher, chế biến nguyên liệu hoặc chọn kích thước theo yêu cầu vì ngoài phạm vi tài liệu.
 
@@ -153,3 +153,5 @@ dotnet build QuanLyBanBanh.sln
 | bakery.jpg | https://images.unsplash.com/photo-1509440159596-0249088772ff |
 
 Google Fonts: DM Sans và Playfair Display; giấy phép OFL kèm thư mục Assets/fonts. Màu hồng và logo vector riêng do bản thiết kế tạo; tên thương hiệu do người dùng chỉ định.
+
+UC-05 tìm/lọc tại BackEnd đã nối trên menu hiện có. Danh mục truyền bằng mã thật; có kết hợp từ khóa, kết quả trống và thử lại. Xem [TimKiemBanh.md](../TimKiemBanh.md).
