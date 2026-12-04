@@ -18,6 +18,11 @@ internal static class Program
     private static void Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
+        if (args.Length == 1 && args[0] == "--kiem-tra-tong-quan")
+        {
+            KiemTraTongQuan.Chay();
+            return;
+        }
         if (args.Length == 1 && args[0] == "--kiem-tra-bo-cuc-desktop")
         {
             KiemTraBoCucDesktop.Chay();

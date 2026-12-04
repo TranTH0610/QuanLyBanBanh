@@ -12,8 +12,8 @@ internal static class Theme
     public static readonly Color Muted = ColorTranslator.FromHtml("#75666C");
     public static readonly Color Line = ColorTranslator.FromHtml("#EEDEE3");
     public static readonly Font Body = new("Segoe UI", 10f);
-    public static readonly Font Bold = new("Segoe UI Semibold", 10f);
-    public static readonly Font Heading = new("Segoe UI Semibold", 20f);
+    public static readonly Font Bold = new("Segoe UI", 10f, FontStyle.Bold);
+    public static readonly Font Heading = new("Segoe UI", 20f, FontStyle.Bold);
 
     /// <summary>Hiển thị tiền theo tiếng Việt; chỉ hiện phần lẻ khi có, không làm mất giá trị.</summary>
     public static string Tien(decimal soTien)
@@ -24,7 +24,12 @@ internal static class Theme
     /// <summary>Tạo nhãn theo kiểu chữ chung, không xử lý dấu & như phím tắt.</summary>
     public static Label Label(string text, float size=10, Color? color=null, bool bold=false)
     {
-        return new Label { Text=text, Font=new Font(bold?"Segoe UI Semibold":"Segoe UI",size), ForeColor=color??Ink, AutoSize=false, Size=new Size(300,28), TextAlign=ContentAlignment.MiddleLeft, UseMnemonic=false };
+        return new Label
+        {
+            Text = text, Font = new Font("Segoe UI", size, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Point),
+            ForeColor = color ?? Ink, AutoSize = false, Size = new Size(300,28),
+            TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false, UseCompatibleTextRendering = false
+        };
     }
 
     /// <summary>Tạo nút chính/phụ với cùng chiều cao và góc bo.</summary>
@@ -144,7 +149,7 @@ internal static class Theme
             e.Graphics!.SmoothingMode = SmoothingMode.AntiAlias;
             e.Graphics.FillPath(nen, vien);
             e.Graphics.DrawPath(but, vien);
-            using var chu = new Font("Segoe UI Semibold", 9f);
+            using var chu = new Font("Segoe UI", 9f, FontStyle.Bold);
             TextRenderer.DrawText(e.Graphics, text, chu, o, Pink,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter | TextFormatFlags.EndEllipsis);
             e.Handled = true;
@@ -173,19 +178,61 @@ internal static class Theme
         }
         return panel;
     }
-    public static Control Stats(params (string Label,string Value,string Hint)[] items)
+    /// <summary>Dựng thẻ chỉ số với vùng chữ theo kích thước thực của từng thẻ.</summary>
+    public static Control Stats(params (string Label, string Value, string Hint)[] items)
     {
-        var table=new TableLayoutPanel { Dock=DockStyle.Top, Height=130, ColumnCount=items.Length, RowCount=1, Margin=Padding.Empty, BackColor=Background };
-        for(int i=0;i<items.Length;i++)
+        var bang = new TableLayoutPanel
         {
-            table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100f/items.Length));
-            var card=new RoundedPanel { Dock=DockStyle.Fill, Padding=new Padding(18), Margin=new Padding(i==0?0:7,0,i==items.Length-1?0:7,0) };
-            var label=Label(items[i].Label,9,Muted);label.Dock=DockStyle.Top;label.Height=25;
-            var value=Label(items[i].Value,21,Ink,true);value.Dock=DockStyle.Top;value.Height=43;
-            var hint=Label(items[i].Hint,8,Muted);hint.Dock=DockStyle.Top;hint.Height=23;
-            card.Controls.Add(hint);card.Controls.Add(value);card.Controls.Add(label);table.Controls.Add(card,i,0);
+            Dock = DockStyle.Top, Height = 130, ColumnCount = items.Length,
+            RowCount = 1, Margin = Padding.Empty, BackColor = Background
+        };
+        for (int viTri = 0; viTri < items.Length; viTri++)
+        {
+            bang.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / items.Length));
+            var the = new RoundedPanel
+            {
+                Dock = DockStyle.Fill, Padding = new Padding(18),
+                Margin = new Padding(viTri == 0 ? 0 : 7, 0, viTri == items.Length - 1 ? 0 : 7, 0)
+            };
+            var tieuDe = Label(items[viTri].Label, 9, Muted);
+            var giaTri = Label(items[viTri].Value, 21, Ink, true);
+            var ghiChu = Label(items[viTri].Hint, 8, Muted);
+            tieuDe.AutoEllipsis = true;
+            ghiChu.AutoEllipsis = true;
+            the.Controls.AddRange([tieuDe, giaTri, ghiChu]);
+            // Không để chiều rộng mặc định 300px của Label vượt mép thẻ khi cửa sổ nhỏ.
+            the.SizeChanged += (_, _) =>
+            {
+                int rong = Math.Max(1, the.ClientSize.Width - the.Padding.Horizontal);
+                tieuDe.SetBounds(18, 18, rong, 25);
+                giaTri.SetBounds(18, 43, rong, 43);
+                ghiChu.SetBounds(18, 86, rong, 25);
+                CanChuChiSo(giaTri);
+            };
+            bang.Controls.Add(the, viTri, 0);
         }
-        return table;
+        return bang;
+    }
+    /// <summary>Co cỡ chữ chỉ số theo chiều rộng thực tế để số tiền lớn không bị cắt.</summary>
+    private static void CanChuChiSo(Label nhan)
+    {
+        if (nhan.ClientSize.Width <= 0) return;
+        float coChu = 21f;
+        Font chuMoi = new("Segoe UI", coChu, FontStyle.Bold);
+        while (coChu > 11f && TextRenderer.MeasureText(nhan.Text, chuMoi).Width > nhan.ClientSize.Width)
+        {
+            chuMoi.Dispose();
+            coChu -= 0.5f;
+            chuMoi = new Font("Segoe UI", coChu, FontStyle.Bold);
+        }
+        if (Math.Abs(nhan.Font.Size - coChu) < 0.1f)
+        {
+            chuMoi.Dispose();
+            return;
+        }
+        Font chuCu = nhan.Font;
+        nhan.Font = chuMoi;
+        chuCu.Dispose();
     }
     /// <summary>Xếp vùng theo chiều dọc; chiều cao 0 tự giãn cho bộ lọc xuống hàng, -1 nhận phần còn lại.</summary>
     public static Panel Vertical(params (Control Control,int Height)[] items)

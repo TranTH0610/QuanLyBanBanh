@@ -22,7 +22,7 @@ Lệnh trên chỉ cho phép thực thi script khởi động trong tiến trìn
 
 Ba trang HTML riêng dùng chung mã form/API UC-01. Phiên chỉ nằm trong bộ nhớ từng tài liệu/tab; đăng nhập/đăng xuất ở trang nhân viên không thay phiên tab khách hoặc giao hàng. Liên kết đổi tác nhân tải trang riêng; không mang token theo URL hoặc localStorage/sessionStorage. Đăng nhập ở bất kỳ form nào vẫn chuyển sang trang đúng vai trò API trả về. Tải lại toàn bộ trang cần đăng nhập lại như chính sách phiên hiện có. URL cũ #staff/#driver được chuyển sang trang tương ứng.
 
-UC-01–UC-15 đã nối API thật; người giao xử lý phân công qua UC-09, nhân viên xử lý đơn và nhận COD trên Web, Admin đối soát, quản lý nhân viên và xem báo cáo trong Windows Forms. Thanh chọn giao diện không cấp quyền: phải đăng nhập đúng vai trò API trả về. UC-14 cho nhân viên tra cứu khách và Admin khóa/mở tài khoản. UC-15 đã nối thêm/sửa/ngừng/mở bánh, điều chỉnh tồn trên WinForms và tra cứu tồn trên Web; màn hình Tổng quan vẫn là mẫu. Xem [cấu hình đăng nhập](../DangNhap.md) và [ánh xạ UC-13](../UseCaseMapping.md#uc-13-đã-triển-khai).
+UC-01–UC-15 đã nối API thật; người giao xử lý phân công qua UC-09, nhân viên xử lý đơn và nhận COD trên Web, Admin đối soát, quản lý nhân viên và xem báo cáo trong Windows Forms. Thanh chọn giao diện không cấp quyền: phải đăng nhập đúng vai trò API trả về. UC-14 cho nhân viên tra cứu khách và Admin khóa/mở tài khoản. UC-15 đã nối thêm/sửa/ngừng/mở bánh, điều chỉnh tồn trên WinForms và tra cứu tồn trên Web; Tổng quan dùng chung API báo cáo UC-12, mặc định 7 ngày gần nhất. Xem [cấu hình đăng nhập](../DangNhap.md) và [ánh xạ UC-13](../UseCaseMapping.md#uc-13-đã-triển-khai).
 
 ### Windows Forms
 

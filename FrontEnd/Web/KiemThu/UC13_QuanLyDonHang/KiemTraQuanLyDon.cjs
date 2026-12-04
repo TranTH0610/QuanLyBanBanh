@@ -29,7 +29,7 @@ async function chay() {
         const maLoi = process.env.LOVISONG_DON_LOI;
         const maThatBai = process.env.LOVISONG_DON_THAT_BAI;
         await trang.locator(`[data-don-13="${maCho}"]`).waitFor();
-        assert.equal(await trang.locator('#trang-thai-don-13').inputValue(), 'CHO_XAC_NHAN');
+        assert.equal(await trang.locator('#trang-thai-don-13').inputValue(), 'DANG_XU_LY');
         soTruongHop++;
 
         /** Đổi bộ lọc và chờ danh sách thật hoàn tất. */

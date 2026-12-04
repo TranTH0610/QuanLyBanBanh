@@ -87,11 +87,7 @@ internal sealed class UcBaoCao : DesignPage
     /// <summary>Hiển thị số tổng, đủ tám trạng thái và bảng xếp hạng.</summary>
     private void HienThi(PhanHoiBaoCao ketQua)
     {
-        var tongHop = Theme.Stats(
-            ("Doanh thu thực thu", Tien(ketQua.DoanhThuThucThu), "Theo thời điểm thu đủ COD"),
-            ("Đơn tạo trong kỳ", ketQua.TongDonTaoTrongKy.ToString(), "Theo ngày tạo đơn"),
-            ("Đơn đã thu COD", ketQua.SoDonDaThuCOD.ToString(), "Mỗi đơn được tính một lần"),
-            ("Bánh đã bán", ketQua.TongSoBanhDaBan.ToString(), "Theo ngày thu đủ COD"));
+        var tongHop = TaoTongHop(ketQua);
         var trangThai = Theme.Grid("Trạng thái", "Số đơn");
         trangThai.Name = "OrderStatusGrid";
         trangThai.DefaultCellStyle.WrapMode = DataGridViewTriState.False;
@@ -107,8 +103,8 @@ internal sealed class UcBaoCao : DesignPage
         var banChay = Theme.Grid("Bánh", "Đã bán", "Doanh số bánh");
         banChay.Name = "BestSellerGrid";
         banChay.Columns[0].MinimumWidth = 150;
-        banChay.Columns[1].MinimumWidth = 70;
-        banChay.Columns[2].MinimumWidth = 140;
+        banChay.Columns[1].MinimumWidth = Math.Max(80, banChay.Columns[1].MinimumWidth);
+        banChay.Columns[2].MinimumWidth = Math.Max(160, banChay.Columns[2].MinimumWidth);
         banChay.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
         foreach (var banh in ketQua.BanhBanChay)
         {
@@ -128,6 +124,18 @@ internal sealed class UcBaoCao : DesignPage
         noiDung.Controls.Add(Theme.Vertical((tongHop, 150), (haiBang, -1)));
     }
 
+    /// <summary>Dùng chung bốn chỉ số với Tổng quan để cùng số liệu, nhãn và định dạng.</summary>
+    internal static Control TaoTongHop(PhanHoiBaoCao ketQua)
+    {
+        var tongHop = Theme.Stats(
+            ("Doanh thu thực thu", Tien(ketQua.DoanhThuThucThu), "Theo thời điểm thu đủ COD"),
+            ("Đơn tạo trong kỳ", ketQua.TongDonTaoTrongKy.ToString(), "Theo ngày tạo đơn"),
+            ("Đơn đã thu COD", ketQua.SoDonDaThuCOD.ToString(), "Mỗi đơn được tính một lần"),
+            ("Bánh đã bán", ketQua.TongSoBanhDaBan.ToString(), "Theo ngày thu đủ COD"));
+        tongHop.Name = "ChiSoBaoCao";
+        return tongHop;
+    }
+
     /// <summary>Định dạng tiền có phần lẻ để không mất độ chính xác doanh thu.</summary>
     private static string Tien(decimal soTien)
     {
@@ -135,7 +143,7 @@ internal sealed class UcBaoCao : DesignPage
     }
 
     /// <summary>Đổi mã trạng thái đơn sang nhãn tiếng Việt.</summary>
-    private static string NhanTrangThai(string trangThai)
+    internal static string NhanTrangThai(string trangThai)
     {
         return trangThai switch
         {

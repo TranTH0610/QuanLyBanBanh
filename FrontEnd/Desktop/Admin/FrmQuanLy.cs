@@ -55,7 +55,7 @@ internal sealed class FrmQuanLy : Form
 
     public void ShowPage(string key)
     {
-        UserControl page=key switch { "cakes"=>new UcQuanLyBanh(phienHienTai),"stock"=>new UcTonBanh(phienHienTai),"staff"=>new UcNhanVien(phienHienTai),"customers"=>new UcKhachHang(phienHienTai),"cod"=>new UcDoiSoat(phienHienTai),"reports"=>new UcBaoCao(phienHienTai),_=>new UcTongQuan() };
+        UserControl page=key switch { "cakes"=>new UcQuanLyBanh(phienHienTai),"stock"=>new UcTonBanh(phienHienTai),"staff"=>new UcNhanVien(phienHienTai),"customers"=>new UcKhachHang(phienHienTai),"cod"=>new UcDoiSoat(phienHienTai),"reports"=>new UcBaoCao(phienHienTai),_=>new UcTongQuan(phienHienTai) };
         content.SuspendLayout();foreach(Control old in content.Controls.Cast<Control>().ToArray()){content.Controls.Remove(old);old.Dispose();}page.Dock=DockStyle.Fill;content.Controls.Add(page);content.ResumeLayout();
         foreach(var (id,button) in navigation){button.Selected=id==key;button.Invalidate();}
         breadcrumb.Text="Quản lý cửa hàng  /  "+(navigation.TryGetValue(key,out var selected)?selected.Text:"Tổng quan");

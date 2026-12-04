@@ -1,6 +1,6 @@
 # Đối chiếu Use Case và giao diện
 
-Nguồn: đặc tả UC trong tài liệu nhóm và các quyết định đã thống nhất trong DatabaseSchema.md. Thương hiệu LÒ VI SÓNG. UC-01–UC-15 đã nối API; màn hình Tổng quan vẫn dùng dữ liệu mẫu. Xem [UseCaseMapping.md](../UseCaseMapping.md) về điểm tích hợp và vị trí các lớp dùng chung.
+Nguồn: đặc tả UC trong tài liệu nhóm và các quyết định đã thống nhất trong DatabaseSchema.md. Thương hiệu LÒ VI SÓNG. UC-01–UC-15 đã nối API; Tổng quan dùng cùng nguồn báo cáo UC-12. Xem [UseCaseMapping.md](../UseCaseMapping.md) về điểm tích hợp và vị trí các lớp dùng chung.
 
 ## Khách hàng trên Web
 
@@ -30,9 +30,9 @@ Nguồn: đặc tả UC trong tài liệu nhóm và các quyết định đã th
 | UC-01 | NhanVien/TrangNhanVien.html#login | Form/API dùng chung; trang nhân viên riêng, không hiển thị đăng nhập ở tab khách/giao hàng |
 | UC-10.1 | #staff/cod | Khoản COD của đơn hoàn thành, tiền thu, tiền bàn giao và kết quả |
 | UC-10.2 | Hộp Nhận tiền trong #staff/cod | Xác nhận đã nhận tiền; nhập số thực nhận; không ghi trùng; chênh lệch vẫn được ghi nhận |
-| UC-13.1 | #staff/orders | Danh sách đơn, tìm mã/tên/điện thoại và lọc trạng thái; mở chi tiết |
-| UC-13.2 | Chi tiết đơn chờ | Xác nhận hoặc từ chối có lý do; TU_CHOI được phân biệt với DA_HUY; không giữ tồn lần hai |
-| UC-13.3 | Chi tiết đơn đã xác nhận | Bắt đầu lấy bánh thành phẩm/đóng gói; hiển thị Đang chuẩn bị tương ứng DANG_LAM |
+| UC-13.1 | #staff/orders | Mặc định nhóm Đơn đang xử lý (chờ xác nhận, đã xác nhận, đang chuẩn bị, đang giao); tìm mã/tên/điện thoại và lọc riêng; giữ bộ lọc khi cập nhật dòng |
+| UC-13.2 | Dòng đơn chờ / Chi tiết | Xác nhận ngay trên dòng; từ chối có lý do trong chi tiết; TU_CHOI được phân biệt với DA_HUY; không giữ tồn lần hai |
+| UC-13.3 | Dòng đơn đã xác nhận / Chi tiết | Nút Bắt đầu chuẩn bị; hiển thị Đang chuẩn bị tương ứng DANG_LAM |
 | UC-13.4 | Hộp Phân công & bàn giao | Chọn người giao hoạt động và xác nhận đã bàn giao; chuyển DANG_GIAO |
 | UC-13.5 | Chi tiết đơn giao thất bại | Phân công lại trên cùng đơn; hoặc xử lý trả bánh, phân biệt còn bán được và hư hỏng |
 | UC-14.1 | #staff/customers | Tra cứu và xem lịch sử khách; không có thao tác chỉnh hồ sơ hoặc khóa |
@@ -72,4 +72,4 @@ Màn hình UcTongQuan là lối vào tổng hợp dữ liệu báo cáo UC-12, k
 
 ## Những việc còn thuộc giai đoạn triển khai
 
-UC-01–UC-15 dùng API và database thật. UC-15 nhận đường dẫn ảnh/URL, chưa có upload tệp ảnh. Màn hình Tổng quan vẫn là mẫu. Các nhánh và giới hạn đã kiểm tra được ghi trong UseCaseMapping.md. Tên bảng, kiểu dữ liệu và quy tắc chuẩn xem DatabaseSchema.md.
+UC-01–UC-15 dùng API và database thật. UC-15 nhận đường dẫn ảnh/URL, chưa có upload tệp ảnh. Tổng quan đọc báo cáo thật cho 7 ngày gần nhất. Các nhánh và giới hạn đã kiểm tra được ghi trong UseCaseMapping.md. Tên bảng, kiểu dữ liệu và quy tắc chuẩn xem DatabaseSchema.md.

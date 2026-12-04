@@ -46,3 +46,115 @@ main:focus{outline:none}
  .demo-links{gap:15px}
  .product-info .price{white-space:nowrap}
 }
+/* UC-14: căn nút theo ô nhập thay vì căn giữa cả khối có nhãn. */
+#tim-khach-hang-14 {
+    display: grid;
+    grid-template-columns: minmax(0, 420px) max-content;
+    align-items: end;
+    gap: 14px;
+}
+
+#tim-khach-hang-14 .form-field {
+    min-width: 0;
+}
+
+#tim-khach-hang-14 label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+#tim-khach-hang-14 input {
+    width: 100%;
+    height: 48px;
+}
+
+#tim-khach-hang-14 button {
+    height: 48px;
+    white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+    #tim-khach-hang-14 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* UC-15: các ô lọc và nút tra cứu cùng mép dưới, cùng chiều cao. */
+#tra-cuu-ton-15 {
+    display: grid;
+    grid-template-columns: minmax(0, 280px) minmax(0, 140px) minmax(0, 240px) max-content;
+    align-items: end;
+    gap: 14px;
+}
+
+#tra-cuu-ton-15 .form-field {
+    min-width: 0;
+}
+
+#tra-cuu-ton-15 label {
+    margin-bottom: 8px;
+}
+
+#tra-cuu-ton-15 input,
+#tra-cuu-ton-15 select,
+#tra-cuu-ton-15 button {
+    width: 100%;
+    min-width: 0;
+    height: 48px;
+}
+
+@media (max-width: 700px) {
+    #tra-cuu-ton-15 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    #tra-cuu-ton-15 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* UC-13: căn ô tìm đơn, trạng thái và nút tra cứu theo cùng mép dưới. */
+#loc-don-13 {
+    display: grid;
+    grid-template-columns: minmax(0, 420px) minmax(0, 240px) max-content;
+    align-items: end;
+    gap: 14px;
+}
+
+/* Giữ nút bước tiếp theo và nút xem riêng biệt, đủ rộng để dễ thao tác. */
+#trang-quan-ly-don .thao-tac-dong-don-13 {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    min-width: 190px;
+}
+
+#trang-quan-ly-don .thao-tac-dong-don-13 .btn {
+    min-height: 40px;
+    white-space: nowrap;
+}
+
+#loc-don-13 .form-field {
+    min-width: 0;
+}
+
+#loc-don-13 label {
+    margin-bottom: 8px;
+}
+
+#loc-don-13 input,
+#loc-don-13 select,
+#loc-don-13 button {
+    width: 100%;
+    min-width: 0;
+    height: 48px;
+}
+
+@media (max-width: 700px) {
+    #loc-don-13 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

@@ -428,3 +428,26 @@ dotnet BackEnd/KiemThu/UC15_QuanLyBanh/obj/ChayKiemThu/LoViSong.KiemThuQuanLyBan
 dotnet build FrontEnd/Desktop/LoViSong.Desktop.csproj --output FrontEnd/Desktop/obj/KiemThuUC15
 dotnet BackEnd/KiemThu/UC15_QuanLyBanh/obj/ChayKiemThu/LoViSong.KiemThuQuanLyBanh.dll --desktop
 ```
+
+## Đồng bộ Tổng quan và Báo cáo ngày 2026-12-03
+
+- `FrontEnd/Desktop/Admin/UcTongQuan.cs` nhận phiên Admin từ FrmQuanLy và dùng lại `KhachBaoCao.XemAsync`. Mặc định từ hôm nay trừ 6 ngày đến hết hôm nay, giống khoảng mặc định của Báo cáo. Không còn DesignData hoặc số ghi cố định trên Tổng quan.
+- Bốn thẻ dùng chung `UcBaoCao.TaoTongHop`: doanh thu thực thu, đơn tạo trong kỳ, đơn đã thu COD và bánh đã bán. So sánh hai trang khi cùng khoảng ngày và dữ liệu chưa thay đổi giữa hai lần tải. Báo cáo vẫn cho chọn kỳ khác.
+- Biểu đồ `Admin/BieuDoDoanhThu.cs` đọc thêm bảy báo cáo ngày qua cùng API hiện có. Giá trị/thang vẽ và mô tả truy cập lấy từ phản hồi thật. Bánh bán chạy và trạng thái đơn lấy từ báo cáo cả kỳ; bảng đơn mẫu đã được bỏ. Không thêm endpoint, nghiệp vụ Domain, truy vấn DAL hoặc schema.
+- Có Cập nhật, tải/rỗng/lỗi/thử lại và hủy khi rời trang. Khi lỗi không giữ số liệu cũ hoặc điền dữ liệu mẫu.
+- Font Desktop thống nhất Segoe UI Regular/Bold, label dùng GDI như bảng; biểu đồ dùng TextRenderer. Chỉ số tự co cỡ chữ theo thẻ, cột giữ độ rộng đủ tiêu đề và dấu tiếng Việt.
+- Kiểm tra riêng `--kiem-tra-tong-quan`: HTTP cục bộ có phản hồi kiểm soát để đối chiếu hai trang cùng kỳ/cùng chỉ số, bảy ngày doanh thu, rỗng/lỗi/thử lại/thiếu phiên, font và ảnh ở chiều rộng trang tương ứng cửa sổ 1120/1360px. Không thay database. API thật chưa chạy tại thời điểm kiểm tra này nên chưa đối chiếu lại với database đang vận hành.
+
+## Thao tác nhanh UC-13 ngày 2026-12-03
+
+Chỉ chỉnh Web nhân viên UC-13, dùng lại API và nghiệp vụ hiện có. UC-09 nhận đơn sau bước bàn giao chuyển DANG_GIAO; xác nhận đơn chưa phải phân công giao hàng. Không đổi Domain, DAL hoặc schema.
+
+| Sequence | Thao tác giao diện → API hiện có | Thứ tự nghiệp vụ được giữ |
+|---|---|---|
+| Hình 3.47 | Nút Xác nhận đơn → POST quyet-dinh | Đọc đơn/chi tiết → xác nhận → ghi lịch sử; không giữ tồn lần hai. Từ chối có lý do vẫn ở chi tiết. |
+| Hình 3.48 | Nút Bắt đầu chuẩn bị → POST chuan-bi | Đọc đơn → BatDauChuanBi → ghi lịch sử. |
+| Hình 3.49 | Nút Phân công & bàn giao → chọn người giao/xác nhận thực tế → POST ban-giao | Đọc đơn → kiểm tra người giao → tạo lần giao → DANG_GIAO → ghi lịch sử. |
+
+`GiaoDienQuanLyDon.js` dùng chung gợi ý bước tiếp theo cho dòng và chi tiết. `XuLyQuanLyDon.js` đọc lại đơn trước thao tác, dùng payload cũ rồi đọc lại kết quả và cập nhật dòng. Nhóm mặc định Đơn đang xử lý gồm CHO_XAC_NHAN, DA_XAC_NHAN, DANG_LAM, DANG_GIAO; gọi GET danh sách với `trangThai=` rồi lọc nhóm tại Web. Khi chọn một trạng thái cụ thể, đơn rời trạng thái đó được bỏ khỏi kết quả. Giữ từ khóa và bộ lọc; chặn thao tác lặp lúc đang đọc/ghi. Khi trạng thái đã đổi thì tải lại, không ghi theo nút cũ; không tự gửi lại POST sau lỗi.
+
+Kiểm tra riêng bằng `node FrontEnd/Web/KiemThu/UC13_QuanLyDonHang/KiemTraThaoTacNhanh.cjs`: Edge chạy Web thật với API giả lập, đạt luồng ba bước, bắt buộc người giao/xác nhận thực tế, giữ dòng/bộ lọc, chỉ thay dòng bị ảnh hưởng, bấm lặp, trạng thái cũ, lỗi 400/409, phản hồi bị ngắt sau header, lọc riêng và đăng xuất. Đã xem ảnh 375/1440px; bảng cuộn ngang bên trong trên màn hình hẹp. Không ghi database thật hoặc chạy lại toàn bộ kiểm tra UC.
