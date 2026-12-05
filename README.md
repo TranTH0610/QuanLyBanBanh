@@ -1,5 +1,7 @@
 # LÒ VI SÓNG — Quản lý bán bánh
 
+[Hướng dẫn cài đặt hoàn chỉnh trên Windows](Docs/HuongDanCaiDat.md): chuẩn bị công cụ, database, cấu hình API, dữ liệu mẫu, chạy Web/Desktop và xử lý lỗi thường gặp.
+
 Hệ thống bán bánh thành phẩm, giao hàng nội bộ và thu tiền COD. UC-01–UC-13 đã nối API–SQL Server; UC-13 xử lý đơn trên Web nhân viên, UC-10 có Web nhân viên và Windows Forms Admin, UC-11/12 trên Windows Forms. Các nghiệp vụ tiếp theo vẫn là giao diện mẫu.
 
 ## Mở giao diện

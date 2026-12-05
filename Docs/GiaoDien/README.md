@@ -50,6 +50,10 @@ Web ưu tiên ảnh bánh và khoảng thở. Nhân viên ưu tiên tra cứu v�
 
 ## Các ảnh xem trước
 
+Bổ sung kiểm tra DPI 125% ngày 04/12/2026: tiêu đề chung trước đây cao cố định 38px trong khi chữ cần 46px. `DesignPage` nay đo chiều cao chữ theo DPI, bố trí lại mô tả bên dưới; thẻ chỉ số kiểm tra cả chiều cao và chiều rộng khi co chữ. Đã kiểm tra lại đúng ba trang Tổng quan/Nhân viên/Khách hàng bằng HTTP giả lập, không đổi dữ liệu. Cần đóng Desktop rồi chạy `dotnet run` để biên dịch và mở bản mới; cửa sổ đang chạy không tự cập nhật.
+
+Chỉnh chữ Desktop ngày 04/12/2026: Tổng quan cuộn toàn bộ nội dung để bảng trạng thái không bị ép còn mỗi tiêu đề; cửa sổ hẹp xếp biểu đồ và bảng bán chạy thành hai hàng. Tên bánh dài rút gọn kèm tooltip đầy đủ. Cột vai trò nhân viên đủ rộng và không ngắt chữ; bộ lọc trạng thái khách hàng chừa đủ vùng chữ/nút xổ xuống. Kiểm tra riêng ba trang bằng HTTP giả lập ở cửa sổ 1360×850 và 1120×700, gồm thu nhỏ/phóng rộng, không gọi nghiệp vụ ghi hoặc thay database.
+
 - [Web khách hàng](Previews/Web-KhachHang.png)
 - [Web nhân viên](Previews/Web-NhanVien.png)
 - [Web giao hàng](Previews/Web-GiaoHang.png)

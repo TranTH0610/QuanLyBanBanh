@@ -30,7 +30,13 @@ internal sealed class UcKhachHang : DesignPage
         tuKhoa.Width = 320;
         locTrangThai.Name = "CustomerStatusFilter";
         locTrangThai.AccessibleName = "Lọc trạng thái khách hàng";
+        locTrangThai.Font = Theme.Body;
         locTrangThai.Items.AddRange(["Tất cả trạng thái", "Hoạt động", "Đã khóa", "Chưa hoạt động"]);
+        // Chừa đủ khoảng đệm khung nhập và nút xổ xuống, không cắt nhãn đã chọn.
+        int chieuRongNhan = locTrangThai.Items.Cast<string>()
+            .Max(nhan => TextRenderer.MeasureText(nhan, locTrangThai.Font).Width);
+        locTrangThai.Width = Math.Max(210, chieuRongNhan + 24 + SystemInformation.VerticalScrollBarWidth + 12);
+        locTrangThai.DropDownWidth = locTrangThai.Width;
         locTrangThai.SelectedIndex = 0;
         timKhach.Name = "TimKhachHang";
         timKhach.Width = 120;

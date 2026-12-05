@@ -25,6 +25,7 @@ internal sealed class UcTongQuan : DesignPage
         thongBao.Name = "ThongBaoTongQuan";
         thongBao.Dock = DockStyle.Fill;
         noiDung.Name = "NoiDungTongQuan";
+        noiDung.AutoScroll = true;
         var thanhCongCu = Theme.Toolbar(capNhat);
         thanhCongCu.Padding = Padding.Empty;
         Body.Controls.Add(Theme.Vertical((thanhCongCu, 64), (thongBao, 44), (noiDung, -1)));
@@ -85,10 +86,12 @@ internal sealed class UcTongQuan : DesignPage
         var banChay = Theme.Grid("Bánh", "Đã bán", "Doanh số bánh");
         banChay.Name = "BanhBanChayTongQuan";
         banChay.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
-        banChay.Columns[0].MinimumWidth = 220;
+        // Tên dài dùng dấu rút gọn và tooltip, không ngắt đôi một từ tiếng Việt.
+        banChay.Columns[0].MinimumWidth = 140;
+        banChay.Columns[0].DefaultCellStyle.WrapMode = DataGridViewTriState.False;
         banChay.Columns[1].AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
         banChay.Columns[1].Width = Math.Max(85, banChay.Columns[1].MinimumWidth);
-        banChay.Columns[2].MinimumWidth = Math.Max(160, banChay.Columns[2].MinimumWidth);
+        banChay.Columns[2].MinimumWidth = Math.Max(145, banChay.Columns[2].MinimumWidth);
         foreach (var banh in baoCao.BanhBanChay)
         {
             int viTri = banChay.Rows.Add(banh.TenBanh, banh.SoLuongDaBan, Theme.Tien(banh.DoanhSoBanh));
@@ -101,13 +104,67 @@ internal sealed class UcTongQuan : DesignPage
         giua.Controls.Add(theBanChay, 1, 0);
         var trangThai = Theme.Grid("Trạng thái đơn", "Số đơn trong kỳ");
         trangThai.Name = "TrangThaiDonTongQuan";
+        trangThai.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
         foreach (var muc in baoCao.DonTheoTrangThai)
         {
             trangThai.Rows.Add(UcBaoCao.NhanTrangThai(muc.Key), muc.Value);
         }
         trangThai.ClearSelection();
-        noiDung.Controls.Add(Theme.Vertical((UcBaoCao.TaoTongHop(baoCao), 150), (giua, 230),
-            (TaoThe("Đơn hàng theo trạng thái", trangThai), -1)));
+        // Giữ đủ chiều cao cho dữ liệu; cửa sổ thấp cuộn nội dung thay vì ép bảng còn mỗi tiêu đề.
+        int chieuCaoTrangThai = trangThai.ColumnHeadersHeight
+            + trangThai.Rows.Cast<DataGridViewRow>().Sum(dong => dong.Height) + 88;
+        var boCuc = Theme.Vertical((UcBaoCao.TaoTongHop(baoCao), 150), (giua, 360),
+            (TaoThe("Đơn hàng theo trạng thái", trangThai), chieuCaoTrangThai));
+        boCuc.Dock = DockStyle.Top;
+        boCuc.Height = 150 + 360 + chieuCaoTrangThai;
+        bool? daXepDoc = null;
+
+        /// <summary>Xếp biểu đồ và bảng thành hai hàng khi cửa sổ hẹp để giữ đủ chỗ cho chữ.</summary>
+        void CanBoCucTongQuan()
+        {
+            bool xepDoc = giua.ClientSize.Width < 900;
+            if (daXepDoc == xepDoc)
+            {
+                return;
+            }
+
+            daXepDoc = xepDoc;
+            giua.SuspendLayout();
+            giua.ColumnStyles.Clear();
+            giua.RowStyles.Clear();
+            if (xepDoc)
+            {
+                giua.SetCellPosition(theBanChay, new TableLayoutPanelCellPosition(0, 1));
+                giua.ColumnCount = 1;
+                giua.RowCount = 2;
+                giua.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+                giua.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+                giua.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+                bieuDo.Margin = new Padding(0, 0, 0, 10);
+                theBanChay.Margin = new Padding(0, 10, 0, 0);
+            }
+            else
+            {
+                giua.ColumnCount = 2;
+                giua.SetCellPosition(theBanChay, new TableLayoutPanelCellPosition(1, 0));
+                giua.RowCount = 1;
+                giua.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+                giua.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+                giua.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+                bieuDo.Margin = new Padding(0, 0, 8, 0);
+                theBanChay.Margin = new Padding(8, 0, 0, 0);
+            }
+
+            int chieuCaoGiua = xepDoc ? 700 : 360;
+            var bangBoCuc = boCuc.Controls.OfType<TableLayoutPanel>().Single();
+            bangBoCuc.RowStyles[1].Height = chieuCaoGiua;
+            boCuc.Height = 150 + chieuCaoGiua + chieuCaoTrangThai;
+            giua.ResumeLayout(true);
+        }
+
+        giua.SizeChanged += (_, _) => CanBoCucTongQuan();
+        noiDung.Controls.Add(boCuc);
+        CanBoCucTongQuan();
     }
 
     /// <summary>Đặt tiêu đề và nội dung trong thẻ trắng, để chữ tự co theo chiều rộng thẻ.</summary>

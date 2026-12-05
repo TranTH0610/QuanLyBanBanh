@@ -332,6 +332,14 @@ Tập giá trị DON_HANG và LICH_SU_DON:
 
 ## Các script và cách chạy
 
+### Bản xuất đầy đủ ngày 2026-12-04
+
+`Database/C6_Nhom7_DB.sql` là file cục bộ để chuyển/nộp riêng: tạo database `QuanLyBanBanh`, schema 17 bảng/104 cột và 102 dòng dữ liệu hiện có tại thời điểm xuất, gồm tài khoản, hồ sơ, bánh, đơn, tồn và COD. Giữ ID, giá trị băm mật khẩu và bộ đếm tự tăng. Không chứa mật khẩu SQL Server, khóa JWT hoặc token. File được `.gitignore` loại khỏi Git vì chứa dữ liệu cá nhân và hash; không tự có trong bản clone.
+
+Chạy toàn bộ file bằng SSMS trên SQL Server 2022, không cần SQLCMD Mode. Database đích phải chưa tồn tại; file dừng ngay nếu đã có, không DROP/ghi đè. Schema và dữ liệu được nhập trong giao dịch; lỗi rollback phần nhập, database vừa tạo có thể còn trống. Không dùng bản xuất để nâng cấp database đang hoạt động. Cách cấu hình máy đích và đăng nhập nằm trong [hướng dẫn cài đặt](HuongDanCaiDat.md#42-cài-trên-máy-mới).
+
+Đã kiểm tra phục hồi riêng trên database tạm: đối chiếu schema chuẩn, toàn bộ giá trị từng ô của 17 bảng, số dòng, bộ đếm ID và nhánh chặn chạy lần hai; database tạm đã dọn, không sửa database nguồn. Đây là kiểm tra xuất/phục hồi, không chạy lại bộ UC. Các script riêng dưới đây vẫn phục vụ việc tạo schema trống hoặc đối chiếu.
+
 | File trong Database/Scripts | Chức năng |
 |---|---|
 | 00_CreateDatabase.sql | Tạo QuanLyBanBanh nếu chưa có |

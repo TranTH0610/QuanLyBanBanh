@@ -31,7 +31,11 @@ internal sealed class UcNhanVien : DesignPage
         bang.Columns[0].MinimumWidth = 150;
         bang.Columns[2].MinimumWidth = 145;
         bang.Columns[2].AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells;
-        bang.Columns[3].MinimumWidth = 150;
+        // Giữ nhãn vai trò trên một dòng, kể cả khi Windows phóng to chữ.
+        bang.Columns[3].MinimumWidth = Math.Max(185,
+            TextRenderer.MeasureText("Nhân viên cửa hàng", bang.Font).Width
+            + bang.DefaultCellStyle.Padding.Horizontal + 12);
+        bang.Columns[3].DefaultCellStyle.WrapMode = DataGridViewTriState.False;
         tuKhoa.Name = "TuKhoaNhanVien";
         tuKhoa.MaxLength = 150;
         them.Width = 185;

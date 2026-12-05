@@ -11,6 +11,7 @@
 *.suo
 
 # Local secrets
+/Database/C6_Nhom7_DB.sql
 .env
 .env.*
 !.env.example

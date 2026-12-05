@@ -213,17 +213,20 @@ internal static class Theme
         }
         return bang;
     }
-    /// <summary>Co cỡ chữ chỉ số theo chiều rộng thực tế để số tiền lớn không bị cắt.</summary>
+    /// <summary>Co chữ chỉ số theo cả chiều rộng và chiều cao thực tế, giữ đủ nét ở DPI lớn.</summary>
     private static void CanChuChiSo(Label nhan)
     {
         if (nhan.ClientSize.Width <= 0) return;
         float coChu = 21f;
         Font chuMoi = new("Segoe UI", coChu, FontStyle.Bold);
-        while (coChu > 11f && TextRenderer.MeasureText(nhan.Text, chuMoi).Width > nhan.ClientSize.Width)
+        Size kichThuocChu = TextRenderer.MeasureText(nhan.Text, chuMoi);
+        while (coChu > 11f && (kichThuocChu.Width > nhan.ClientSize.Width
+            || kichThuocChu.Height > nhan.ClientSize.Height - 2))
         {
             chuMoi.Dispose();
             coChu -= 0.5f;
             chuMoi = new Font("Segoe UI", coChu, FontStyle.Bold);
+            kichThuocChu = TextRenderer.MeasureText(nhan.Text, chuMoi);
         }
         if (Math.Abs(nhan.Font.Size - coChu) < 0.1f)
         {
@@ -287,13 +290,35 @@ internal abstract class DesignPage : UserControl
 {
     protected readonly Panel Body=new() { Dock=DockStyle.Fill };
     protected readonly Panel Heading=new() { Dock=DockStyle.Fill };
+
+    /// <summary>Dựng tiêu đề theo chiều cao chữ thực tế, giữ đủ dấu và nét dưới ở DPI của Windows.</summary>
     protected DesignPage(string title,string subtitle)
     {
-        Dock=DockStyle.Fill;BackColor=Theme.Background;Font=Theme.Body;AutoScaleMode=AutoScaleMode.Dpi;
-        var root=new TableLayoutPanel { Dock=DockStyle.Fill,Padding=new Padding(28,22,28,26),ColumnCount=1,RowCount=2 };
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute,86));root.RowStyles.Add(new RowStyle(SizeType.Percent,100));
-        var titleLabel=Theme.Label(title,20,Theme.Ink,true);titleLabel.SetBounds(0,0,760,38);titleLabel.Anchor=AnchorStyles.Left|AnchorStyles.Top|AnchorStyles.Right;
-        var sub=Theme.Label(subtitle,9,Theme.Muted);sub.SetBounds(0,40,920,28);sub.Anchor=AnchorStyles.Left|AnchorStyles.Top|AnchorStyles.Right;
-        Heading.Controls.Add(titleLabel);Heading.Controls.Add(sub);root.Controls.Add(Heading,0,0);root.Controls.Add(Body,0,1);Controls.Add(root);
+        Dock = DockStyle.Fill;
+        BackColor = Theme.Background;
+        Font = Theme.Body;
+        AutoScaleMode = AutoScaleMode.Dpi;
+        var root = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, Padding = new Padding(28, 22, 28, 26),
+            ColumnCount = 1, RowCount = 2
+        };
+        var titleLabel = Theme.Label(title, 20, Theme.Ink, true);
+        var sub = Theme.Label(subtitle, 9, Theme.Muted);
+        titleLabel.Name = "TieuDeTrang";
+        sub.Name = "MoTaTrang";
+        int caoTieuDe = TextRenderer.MeasureText(title, titleLabel.Font).Height + 6;
+        int caoMoTa = TextRenderer.MeasureText(subtitle, sub.Font).Height + 6;
+        titleLabel.SetBounds(0, 0, 760, caoTieuDe);
+        sub.SetBounds(0, caoTieuDe + 4, 920, caoMoTa);
+        titleLabel.Anchor = AnchorStyles.Left | AnchorStyles.Top | AnchorStyles.Right;
+        sub.Anchor = AnchorStyles.Left | AnchorStyles.Top | AnchorStyles.Right;
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(86, sub.Bottom + 14)));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        Heading.Controls.Add(titleLabel);
+        Heading.Controls.Add(sub);
+        root.Controls.Add(Heading, 0, 0);
+        root.Controls.Add(Body, 0, 1);
+        Controls.Add(root);
     }
 }
